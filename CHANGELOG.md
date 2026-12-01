@@ -5,6 +5,13 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 1.2.0
+- Nouvel onglet « Mes équipes » : nom, niveau et postes préférés des joueurs, réglages et partage de l’équipe.
+- « Préparer » ne garde que le match et les présences du jour (cases à cocher, boutons Tous / Aucun).
+- Compte en haut à droite : bouton « Login » ; une fois connecté, menu avec « Changer le mot de passe » et « Se déconnecter ».
+- But de l’Orée : un seul bouton ouvre une fenêtre avec les prénoms (terrain puis banc), puis « But sur PC » ou « But en jeu ».
+- Site de test : mis à jour automatiquement à chaque envoi sur dev, sans réglage d’environnement dans GitHub.
+
 ## 1.1.0
 - Versions : environnement de test (dev) et de production séparés, passage en production en un clic, retour à une version précédente.
 - Le numéro de version est affiché en bas de page.

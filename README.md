@@ -10,7 +10,7 @@ Application de gestion des changements, du temps de jeu et des feuilles de match
 - `app/` : l'application (page, service hors connexion, icônes).
 - `config/prod.js`, `config/dev.js` : configuration Firebase de chaque environnement.
 - `VERSION` : numéro de la version ; `CHANGELOG.md` : notes de version.
-- `.github/workflows/` : déploiement automatique, passage en production, retour arrière.
+- `.github/workflows/` : déploiement automatique (prod et test), passage en production, retour arrière.
 - `firestore.rules` : règles d'accès aux données (à coller dans chaque projet Firebase).
 
 Voir `GUIDE-VERSIONS.md` pour la mise en place et l'utilisation.

@@ -40,19 +40,19 @@ Collez ensuite la configuration :
 
 ### 2. Le dépôt GitHub
 
-1. Dans votre dépôt `pimp-my-coach`, supprimez les anciens fichiers. Sinon, créez un nouveau dépôt **Public** de ce nom.
-2. **Add file › Upload files** : glissez **tout le contenu** de ce dossier, y compris le dossier caché `.github`, puis **Commit changes**.
-   - Si le dossier `.github` ne passe pas par le glisser-déposer, utilisez **Add file › Create new file**.
-   - Tapez le nom `.github/workflows/deploy.yml` et collez le contenu du fichier. Faites de même pour `promote.yml` et `rollback.yml`.
+1. Créez un dépôt **Public** nommé `pimp-my-coach`, ou utilisez le vôtre. D'anciens fichiers à la racine peuvent rester : seuls les dossiers `app/` et `config/` servent à construire le site.
+2. **Add file › Upload files** : glissez le contenu de ce dossier, puis **Commit changes**.
+   - Le glisser-déposer ignore le dossier `.github`. Créez ses fichiers un par un avec **Add file › Create new file**.
+   - Tapez le nom `.github/workflows/deploy.yml`, collez le contenu du fichier, puis **Commit changes**.
+   - Faites de même pour `dev.yml`, `promote.yml` et `rollback.yml`.
 3. Créez la branche de test : bouton **main** (en haut à gauche de la liste des fichiers) › tapez `dev` › **Create branch: dev from main**.
 4. **Settings › Pages › Build and deployment › Source** : choisissez **GitHub Actions**.
-5. **Settings › Environments › github-pages › Deployment branches and tags** › **Add deployment branch or tag rule** › tapez `dev` › **Add rule**. La branche `main` y est déjà.
-6. Onglet **Actions** › **Déployer le site** › **Run workflow**. Après 1 à 2 minutes, les deux adresses fonctionnent.
-7. Dans **chaque** projet Firebase : **Authentication › Paramètres › Domaines autorisés** › ajoutez `VOTRE-PSEUDO.github.io`.
+5. Onglet **Actions** › **Déployer le site** › **Run workflow**. Après 1 à 2 minutes, les deux adresses fonctionnent.
+6. Dans **chaque** projet Firebase : **Authentication › Paramètres › Domaines autorisés** › ajoutez `VOTRE-PSEUDO.github.io`.
 
 ### 3. Me donner accès au dépôt (pour que je pousse les mises à jour)
 
-1. Dans claude.ai : **Paramètres › Connecteurs › GitHub** › connectez votre compte.
+1. Dans claude.ai : **Personnaliser › Connecteurs › GitHub** › connectez votre compte (connectez-vous d'abord sur github.com dans le même navigateur).
 2. Si GitHub vous le demande, autorisez l'application Claude sur le dépôt `pimp-my-coach`.
 3. Dites-moi ensuite le nom exact du dépôt (ex. `votre-pseudo/pimp-my-coach`).
 

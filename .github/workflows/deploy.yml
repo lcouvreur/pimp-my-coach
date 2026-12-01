@@ -1,10 +1,11 @@
 # Publie la production (branche main) à la racine du site
 # et le test (branche dev) dans le sous-dossier /dev/.
+# Un envoi sur dev lance ce déploiement depuis main (voir dev.yml).
 name: Déployer le site
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   workflow_dispatch:
   workflow_call:
 
