@@ -5,6 +5,11 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 1.4.0
+- Bulles « i » à côté des titres : une explication de chaque encadré s’ouvre d’un clic.
+- Feuille de match : champ libre « Commentaires sur le match », visible et modifiable dans l’historique.
+- Briefing : consignes de l’équipe écrites dans « Mes équipes » (une version indoor, une version outdoor), affichées sous forme de liste numérotée dans l’onglet Plan.
+
 ## 1.3.0
 - Feuille de match : bouton « Clôturer le match » qui enregistre la feuille et la range dans l’historique.
 - Historique « Les matchs » : chaque match se rouvre avec « Ouvrir » pour modifier la date, l’adversaire, le type, le score, les PC et les buts, ou pour le supprimer.
