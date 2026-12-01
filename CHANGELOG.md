@@ -5,6 +5,10 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 1.3.0
+- Feuille de match : bouton « Clôturer le match » qui enregistre la feuille et la range dans l’historique.
+- Historique « Les matchs » : chaque match se rouvre avec « Ouvrir » pour modifier la date, l’adversaire, le type, le score, les PC et les buts, ou pour le supprimer.
+
 ## 1.2.0
 - Nouvel onglet « Mes équipes » : nom, niveau et postes préférés des joueurs, réglages et partage de l’équipe.
 - « Préparer » ne garde que le match et les présences du jour (cases à cocher, boutons Tous / Aucun).

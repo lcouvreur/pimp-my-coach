@@ -149,6 +149,8 @@ h4{font:600 18px Outfit,sans-serif;margin:16px 0 8px}
 .bv{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .match summary{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .mdet{padding:6px 0 12px}.mdet p{margin:6px 0}
+.mlist{list-style:none;margin:0;padding:0}.mlist li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mo{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.mlist li{grid-template-columns:5.5em minmax(0,1fr) auto auto}.mlist .mm{display:none}}
 .res{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;font-weight:700;color:#fff;margin-left:4px}.res.v{background:#1f8a4c}.res.n{background:#7a8699}.res.d{background:#c0392b}
 @media(max-width:600px){.match summary{grid-template-columns:5.5em minmax(0,1fr) auto}.match summary .note{display:none}.bar{grid-template-columns:5.5em minmax(0,1fr)}.bv{grid-column:2}}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
@@ -343,7 +345,7 @@ const LN=['Défense','Milieu','Attaque'];
 const DEF_FMT=g=>({indoor:[{id:'el',n:'Éléphant',l:0,c:2},{id:'et',n:'Étoile',l:1,c:1},{id:'li',n:'Lion',l:2,c:2}],
  outdoor:[{id:'bg',n:'Back gauche',l:0,c:1},{id:'lib',n:'Libéro',l:0,c:1},{id:'bd',n:'Back droit',l:0,c:1},{id:'mg',n:'Milieu gauche',l:1,c:1},{id:'mm',n:'Milieu-milieu',l:1,c:1},{id:'md',n:'Milieu droit',l:1,c:1},{id:'at',n:g=='m'?'Attaquant':'Attaquante',l:2,c:1}]});
 const DEF_SET=()=>({mode:'indoor',Dm:{indoor:40,outdoor:50},np:{indoor:4,outdoor:2},gk:'',gap:2,lock:3,first:3,ry:2,seed:1,date:'',opp:''});
-const newLive=()=>({k:0,acc:0,ts:0,run:false,done:{},beeped:{},sheet:null,savedId:null,lastScorer:null});
+const newLive=()=>({k:0,acc:0,ts:0,run:false,done:{},beeped:{},sheet:null,savedId:null,lastScorer:null,closed:false});
 const newTeam=(name,g,players)=>({sample:false,id:uid('t'),name,g:g||'f',fmt:DEF_FMT(g),players:players||[],set:DEF_SET(),plan:null,live:newLive(),matches:[],del:[],upd:Date.now()});
 const SAMPLE=[['Alice',3,['li','et'],['at','md','mg']],['Bérénice',2,['el'],['bg','lib']],['Chloé',4,['et','li'],['mm','at']],['Daphné',2,['el','et'],['bd','md']],['Elsa',3,['li'],['mg','at']],['Fanny',1,['el'],['lib','bd']],['Gabrielle',4,['el','et'],['lib','mm']],['Inès',2,['li','et'],['md','mg']],['Julia',3,['et'],['mm','md']],['Lou',2,[],[]]]
  .map((a,i)=>({id:'p'+(i+1),name:a[0],pres:true,lvl:a[1],pin:a[2],pout:a[3]}));
@@ -712,7 +714,7 @@ function exportFile(){const team=T(),b=new Blob([JSON.stringify(fileData(team),n
 const FBV='https://www.gstatic.com/firebasejs/10.14.1/';
 const SYNC={status:'init',user:null,err:'',pending:false,cache:false};let FB=null,unsubTeams=null,firstSnap=false;
 const mSubs={},lastPush={},pushT={};
-const syncFields=t=>({name:t.name,g:t.g,fmt:t.fmt,players:t.players,set:t.set,plan:t.plan||null,sheet:t.live.sheet||null,savedId:t.live.savedId||null});
+const syncFields=t=>({name:t.name,g:t.g,fmt:t.fmt,players:t.players,set:t.set,plan:t.plan||null,sheet:t.live.sheet||null,savedId:t.live.savedId||null,closed:!!t.live.closed});
 async function initSync(){
  const cfg=window.PMC_FIREBASE;
  if(!cfg||!cfg.apiKey||!cfg.projectId){SYNC.status='nocfg';renderSyncUI();return}
@@ -751,7 +753,7 @@ function applyRemote(id,d){
  t.set=Object.assign(DEF_SET(),d.set||{});
  const np=d.plan&&typeof d.plan=='object'?d.plan:null;
  if((np&&np.pid)!==(t.plan&&t.plan.pid))t.live=newLive();
- t.plan=np;t.live.sheet=d.sheet||null;t.live.savedId=d.savedId||null;t.upd=num(d.upd);
+ t.plan=np;t.live.sheet=d.sheet||null;t.live.savedId=d.savedId||null;t.live.closed=!!d.closed;t.upd=num(d.upd);
  const after=JSON.stringify(syncFields(t));lastPush[id]=old?'':after;if(old)setTimeout(()=>pushTeam(t),500);
  return isNew||wasRo||before!==after;
 }
@@ -853,6 +855,41 @@ $('#modal').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.gtype&&GPICK!=null){const s=sheet();s.goals.push({pid:GPICK,type:b.dataset.gtype,tm:curMin()});s.goals.sort((x,y)=>x.tm-y.tm);LIVE.lastScorer=GPICK;save();closeModal();$('#lscore').innerHTML=scoreHTML()}
 });
 
+/* ---------- historique : rouvrir et modifier un match ---------- */
+let EDIT=null;
+function editMatch(id){const m=T().matches.find(x=>x.id==id);if(!m)return;EDIT=JSON.parse(JSON.stringify(m));EDIT.goals=arr(EDIT.goals);renderEdit()}
+function renderEdit(){const m=EDIT,w=W(),pl=arr(m.players),nmP=p=>byId(p.pid)?.name||p.name||'?',o=(v,c,t)=>`<option value="${esc(v)}"${String(v)==String(c)?' selected':''}>${esc(t)}</option>`;
+ const inProg=m.id==LIVE.savedId&&!LIVE.closed;
+ openModal('edit',`Match du ${fmtD(m.date)}`,`
+ <div class="form">
+  <label class="f">Date<input type="date" data-e="date" value="${esc(m.date)}"></label>
+  <label class="f">Adversaire<input type="text" data-e="opp" value="${esc(m.opp)}"></label>
+  <label class="f">Type<select data-e="mode">${o('indoor',m.mode,'Indoor')}${o('outdoor',m.mode,'Outdoor')}</select></label>
+  <label class="f">Buts Orée<input type="number" value="${m.goals.length}" disabled title="Calculé à partir de la liste des buts"></label>
+  <label class="f">Buts adverses<input type="number" min="0" data-e="them" value="${num(m.them)}"></label>
+  <label class="f">PC Orée<input type="number" min="0" data-e="pcFor" value="${num(m.pcFor)}"></label>
+  <label class="f">PC adverses<input type="number" min="0" data-e="pcAg" value="${num(m.pcAg)}"></label>
+ </div>
+ <h4>Buts de l’Orée</h4>
+ ${m.goals.length?`<table class="stack"><thead><tr><th>Minute</th><th>Qui</th><th>Type</th><th></th></tr></thead><tbody>${m.goals.map((g,j)=>`<tr data-eg="${j}"><td><input type="number" min="1" data-g="tm" value="${num(g.tm)}" aria-label="Minute"></td><td><select data-g="pid" aria-label="Qui a marqué">${pl.map(p=>o(p.pid,g.pid,nmP(p))).join('')}${o('',g.pid,w.un)}</select></td><td><select data-g="type" aria-label="Type">${o('jeu',g.type,'En jeu')}${o('pc',g.type,'Sur PC')}</select></td><td><button class="btn sm" data-egdel="${j}">Retirer</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Aucun but.</p>'}
+ <p><button class="btn sm" id="eAdd">Ajouter un but</button></p>
+ <p class="note">Temps de jeu : ${pl.map(p=>`${esc(nmP(p))} ${p.gk?w.gkm:num(p.min)+'′'}`).join(', ')}</p>
+ ${inProg?'<p class="note">Ce match est aussi la feuille en cours : vos modifications y seront reportées.</p>':''}
+ <div class="gok"><button class="btn pri" id="eSave">Enregistrer les modifications</button><button class="btn" id="eDel">Supprimer ce match</button></div>
+ <p class="msg" id="eMsg" role="status"></p>`)}
+$('#modal').addEventListener('change',e=>{if(MODAL!='edit'||!EDIT)return;const t=e.target;
+ if(t.dataset.e){const k=t.dataset.e;EDIT[k]=['them','pcFor','pcAg'].includes(k)?Math.max(0,num(t.value)):t.value}
+ else if(t.dataset.g){const g=EDIT.goals[+t.closest('tr').dataset.eg];if(g){const k=t.dataset.g;g[k]=k=='tm'?Math.max(1,num(t.value)):t.value;if(k=='pid'){const p=arr(EDIT.players).find(x=>x.pid==t.value);g.name=p?p.name:''}}}});
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||MODAL!='edit'||!EDIT)return;const team=T();
+ if(b.id=='eAdd'){const p=arr(EDIT.players).find(x=>!x.gk)||arr(EDIT.players)[0]||{pid:'',name:''};EDIT.goals.push({pid:p.pid,name:p.name,type:'jeu',tm:1});renderEdit();return}
+ if(b.dataset.egdel!=null){EDIT.goals.splice(+b.dataset.egdel,1);renderEdit();return}
+ if(b.id=='eSave'){const m=EDIT;m.goals.sort((x,y)=>num(x.tm)-num(y.tm));m.us=m.goals.length;m.savedAt=new Date().toISOString();
+  team.matches=team.matches.filter(x=>x.id!=m.id).concat([m]);
+  if(m.id==LIVE.savedId&&!LIVE.closed&&PLAN){LIVE.sheet={goals:m.goals.map(g=>({pid:g.pid,type:g.type,tm:g.tm})),them:m.them,pcFor:m.pcFor,pcAg:m.pcAg};PLAN.date=m.date;PLAN.opp=m.opp}
+  save();cloudSaveMatch(team,m);EDIT=null;closeModal();renderSeason();return}
+ if(b.id=='eDel'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirmer la suppression';$('#eMsg').textContent='Le match sera retiré de l’historique et des statistiques.';return}
+  const id=EDIT.id;team.matches=team.matches.filter(m=>m.id!=id);team.del.push(id);if(LIVE.savedId==id)LIVE.savedId=null;save();cloudDelMatch(team,id);EDIT=null;closeModal();renderSeason()}});
+
 /* ---------- saison ---------- */
 const fmtD=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));return m?`${m[3]}/${m[2]}/${m[1]}`:'—'};
 function sheetBody(){const P=PLAN,s=sheet();
@@ -860,7 +897,7 @@ function sheetBody(){const P=PLAN,s=sheet();
   goals:s.goals.map(g=>({pid:g.pid||'',name:pName(g.pid),type:g.type=='pc'?'pc':'jeu',tm:num(g.tm)})),
   players:[{pid:P.gk,name:pName(P.gk),min:P.D,gk:true},...P.ids.map(i=>({pid:i,name:pName(i),min:played(i),gk:false}))],savedAt:new Date().toISOString()}}
 function sheetHTML(){const w=W();
- if(!PLAN)return `<div class="card"><h3>Feuille du match en cours</h3><p class="note">Calculez un plan de match pour ouvrir une feuille de match.</p></div>`;
+ if(!PLAN||LIVE.closed)return `<div class="card"><h3>Feuille du match en cours</h3><p class="note">${PLAN?'Le dernier match est clôturé. ':''}Aucun match en cours : calculez un plan dans « Préparer » pour ouvrir une nouvelle feuille de match. Les matchs clôturés se rouvrent depuis la liste « Les matchs » ci-dessous.</p></div>`;
  const P=PLAN,s=sheet(),pl=[...P.ids,P.gk],o=(v,c,t)=>`<option value="${esc(v)}"${v==c?' selected':''}>${esc(t)}</option>`;
  return `<div class="card"><h3>Feuille du match en cours</h3>
  <div class="form">
@@ -874,7 +911,8 @@ function sheetHTML(){const w=W();
  <h4>Buts de l’Orée</h4>
  ${s.goals.length?`<table class="stack"><thead><tr><th>Minute</th><th>Qui</th><th>Type</th><th></th></tr></thead><tbody>${s.goals.map((g,j)=>`<tr data-g="${j}"><td><input type="number" data-gf="tm" min="1" max="${P.D}" value="${num(g.tm)}" aria-label="Minute"></td><td><select data-gf="pid" aria-label="Qui a marqué">${pl.map(i=>o(i,g.pid,pName(i))).join('')}${o('',g.pid,w.un)}</select></td><td><select data-gf="type" aria-label="Type">${o('jeu',g.type,'En jeu')}${o('pc',g.type,'Sur PC')}</select></td><td><button class="btn sm" data-sdel="${j}">Retirer</button></td></tr>`).join('')}</tbody></table>`:'<p class="note">Aucun but noté.</p>'}
  <p class="row"><button class="btn" id="sAdd">Ajouter un but</button></p>
- <p class="row"><button class="btn pri" id="sSave">${LIVE.savedId?'Mettre à jour la feuille de match':'Enregistrer la feuille de match'}</button><span class="note" id="sMsg">${LIVE.savedId?'Déjà enregistrée : un nouvel enregistrement remplace la version précédente.':''}</span></p>
+ <p class="row"><button class="btn" id="sSave">${LIVE.savedId?'Mettre à jour':'Enregistrer'}</button><button class="btn pri" id="sClose">Clôturer le match</button></p>
+ <p class="note" id="sMsg">${LIVE.savedId?'Déjà enregistrée. « Clôturer » enregistre la feuille, la range dans l’historique et libère la place pour le prochain match.':'« Enregistrer » garde la feuille en cours. « Clôturer » l’enregistre et la range dans l’historique.'}</p>
  </div>`}
 function stats(ms){
  const b={n:0,v:0,nul:0,d:0,bp:0,bc:0,pcf:0,pca:0,pcg:0},sc={},tp={},op={},w=W();
@@ -905,11 +943,7 @@ function renderSeason(){
   <div class="card"><h3>Temps de jeu cumulé</h3><div class="bars">${st.tp.map(x=>`<div class="bar"><span class="bn">${esc(x.name)}</span><span class="bt"><i style="width:${(100*x.min/maxMin).toFixed(1)}%"></i></span><span class="bv">${x.min}′ · ${x.m} m.${x.gk?` · ${x.gk}× ${w.gkm}`:''}</span></div>`).join('')}</div><p class="note">Minutes de champ · matchs joués · matchs comme ${w.gkm}.</p></div>
  </div>
  <div class="card"><h3>Par adversaire</h3><div class="scroll"><table><thead><tr><th>Équipe</th><th class="r">J</th><th class="r">V</th><th class="r">N</th><th class="r">D</th><th class="r">Buts</th></tr></thead><tbody>${st.op.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${x.n}</td><td class="r">${x.v}</td><td class="r">${x.nul}</td><td class="r">${x.d}</td><td class="r nw">${x.bp}–${x.bc}</td></tr>`).join('')}</tbody></table></div></div>
- <div class="card"><h3>Les matchs</h3>${ms.map(m=>`<details class="match"><summary><span class="nw">${fmtD(m.date)}</span><span>${esc(m.opp||'Sans nom')}</span><span class="nw"><b>${num(m.us)}–${num(m.them)}</b> ${res(m)}</span><span class="note">${m.mode=='outdoor'?'Outdoor':'Indoor'}</span></summary>
-  <div class="mdet"><p>PC : ${num(m.pcFor)} pour, ${num(m.pcAg)} contre.</p>
-  <p>Buts : ${arr(m.goals).length?arr(m.goals).map(g=>`${num(g.tm)}′ ${esc(byId(g.pid)?.name||g.name||w.un)} (${g.type=='pc'?'PC':'jeu'})`).join(' · '):'aucun'}</p>
-  <p class="note">Temps de jeu : ${arr(m.players).map(p=>`${esc(byId(p.pid)?.name||p.name||'?')} ${p.gk?w.gkm:num(p.min)+'′'}`).join(', ')}</p>
-  <p><button class="btn sm" data-mdel="${esc(m.id)}">Supprimer ce match</button></p></div></details>`).join('')}</div>`:''}`;
+ <div class="card"><h3>Les matchs <span class="note">· ${ms.length}</span></h3><ol class="mlist">${ms.map(m=>`<li><span class="nw">${fmtD(m.date)}</span><span class="mo">${esc(m.opp||'Sans nom')}${m.id==LIVE.savedId&&!LIVE.closed?' <span class="note">· en cours</span>':''}</span><span class="nw"><b>${num(m.us)}–${num(m.them)}</b> ${res(m)}</span><span class="note mm">${m.mode=='outdoor'?'Outdoor':'Indoor'}</span><button class="btn sm" data-mopen="${esc(m.id)}">Ouvrir</button></li>`).join('')}</ol></div></div>`:''}`;
 }
 $('#season').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const team=T();
  if(t.dataset.f){FILTER=t.dataset.f;renderSeason();return}
@@ -918,8 +952,9 @@ $('#season').addEventListener('click',async e=>{const t=e.target.closest('button
  if(t.id=='sSave'){const id=LIVE.savedId||('m'+Date.now().toString(36));const body=Object.assign({id},sheetBody());
   team.matches=team.matches.filter(m=>m.id!=id).concat([body]);LIVE.savedId=id;save();cloudSaveMatch(team,body);renderSeason();
   $('#sMsg').textContent=team.cloud&&SYNC.user?'Feuille de match enregistrée et synchronisée.':'Feuille de match enregistrée sur cet appareil.';return}
- if(t.dataset.mdel){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Confirmer la suppression';return}
-  const id=t.dataset.mdel;team.matches=team.matches.filter(m=>m.id!=id);team.del.push(id);if(LIVE.savedId==id)LIVE.savedId=null;save();cloudDelMatch(team,id);renderSeason()}
+ if(t.id=='sClose'){const id=LIVE.savedId||('m'+Date.now().toString(36));const body=Object.assign({id},sheetBody());
+  team.matches=team.matches.filter(m=>m.id!=id).concat([body]);LIVE.savedId=id;LIVE.closed=true;LIVE.run=false;save();cloudSaveMatch(team,body);renderSeason();return}
+ if(t.dataset.mopen){editMatch(t.dataset.mopen);return}
 });
 $('#season').addEventListener('change',e=>{const t=e.target;if(!PLAN||t.id=='fImp')return;const s=sheet();
  if(t.id=='sDate')PLAN.date=t.value;else if(t.id=='sOpp')PLAN.opp=t.value;else if(t.id=='sThem')s.them=Math.max(0,num(t.value));else if(t.id=='sPcF')s.pcFor=Math.max(0,num(t.value));else if(t.id=='sPcA')s.pcAg=Math.max(0,num(t.value));
