@@ -1,0 +1,69 @@
+# Publie la production (branche main) à la racine du site
+# et le test (branche dev) dans le sous-dossier /dev/.
+name: Déployer le site
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la production (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: prod
+          fetch-depth: 1
+
+      - name: Récupérer le test (dev)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: dev
+          path: dev
+          fetch-depth: 1
+
+      - name: Assembler le site
+        run: |
+          set -euo pipefail
+          build () {
+            src="$1"; out="$2"; env="$3"
+            mkdir -p "$out"
+            cp -r "$src/app/." "$out/"
+            cp "$src/config/$env.js" "$out/config.js"
+            ver="$(tr -d ' \r\n' < "$src/VERSION")"
+            if [ "$env" = "dev" ]; then ver="$ver-dev.$(git -C "$src" rev-parse --short HEAD)"; fi
+            sed -i "s/__VERSION__/$ver/g; s/__ENV__/$env/g" "$out/index.html" "$out/sw.js"
+            echo "$env : version $ver"
+          }
+          build prod _site prod
+          if [ -d dev/app ]; then build dev _site/dev dev; fi
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
