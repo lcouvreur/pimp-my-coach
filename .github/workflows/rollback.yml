@@ -22,7 +22,7 @@ jobs:
   rollback:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           fetch-depth: 0
@@ -33,6 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           ver="${VER#v}"
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Numéro de version invalide : $ver"; exit 1; fi
           if ! git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then
             echo "::error::La version $ver n'existe pas. Versions disponibles : $(git tag -l 'v*' | tr '\n' ' ')"
             exit 1

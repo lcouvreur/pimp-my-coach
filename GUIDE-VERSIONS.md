@@ -60,6 +60,14 @@ Je n'écris **que sur la branche `dev`**. Le passage en production reste toujour
 
 ---
 
+## Quand les règles d'accès changent
+
+Certaines versions modifient aussi `firestore.rules`. La note de version le signale. Dans ce cas, avant de tester :
+
+1. Ouvrez le fichier `firestore.rules` dans GitHub (branche `dev`), cliquez sur l'icône **Copier**.
+2. Firebase, projet **de test** › **Firestore Database › Règles** › remplacez tout › **Publier**.
+3. Après le passage en production, faites de même dans le projet **de production**.
+
 ## Au quotidien
 
 ### Tester une nouvelle version
