@@ -83,4 +83,4 @@ Voir `GUIDE-VERSIONS.md` : les nouvelles versions passent d'abord par l'environn
 - **Coût** : gratuit. Le plan gratuit de Firebase (Spark) suffit très largement pour quelques équipes.
 - **Données des enfants** : utilisez seulement les **prénoms**. Les données sont stockées chez Google (Firebase, en Europe) et ne sont visibles que par les comptes membres de l'équipe.
 - **Mot de passe oublié** : bouton **Mot de passe oublié** dans l'onglet Saison.
-- **Problème de connexion** (« Connexion impossible ») : vérifiez l'étape 1.3 (méthode e-mail activée) et le domaine autorisé (`GUIDE-VERSIONS.md`, étape 2.7).
+- **Problème de connexion** (« Connexion impossible ») : vérifiez l'étape 1.3 (méthode e-mail activée) et le domaine autorisé (`GUIDE-VERSIONS.md`, étape 2.6).

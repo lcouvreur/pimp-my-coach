@@ -104,7 +104,25 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .teambar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:20px}.tsel{display:grid;gap:4px;font-size:14px;color:var(--mut);min-width:220px}
 .tsel select{font-weight:600;color:var(--ink)}
 label.btn.file{display:inline-flex;align-items:center}
-.inst{margin-left:auto;background:#fff;color:#002e56;border-color:#fff}
+.inst{background:#fff;color:#002e56;border-color:#fff}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px;align-self:flex-start}
+.acctw{position:relative}.login{background:#fff;color:#002e56;border-color:#fff;min-width:88px}
+.acct{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 14px 4px 4px;min-height:44px;cursor:pointer;font:500 15px "DM Sans",sans-serif;max-width:260px}
+.av{width:34px;height:34px;border-radius:50%;background:#fff;color:#002e56;display:grid;place-items:center;font-weight:700;flex:none}.am{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px;min-width:240px;display:grid}
+.menu[hidden]{display:none}.menu .note{margin:6px 10px 8px;overflow-wrap:anywhere}.menu button{background:none;border:0;text-align:left;padding:12px 10px;border-radius:10px;font:inherit;color:inherit;cursor:pointer;min-height:44px}.menu button:hover{background:var(--card)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,20,40,.55);display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.mbox h3{margin:0}.mform{display:grid;gap:12px;margin:14px 0}body.noscroll{overflow:hidden}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 10px}
+.pick{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 18px Outfit,sans-serif;cursor:pointer;padding:6px 10px;overflow-wrap:anywhere}
+.pick[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.gok{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-20px;background:var(--bg);padding:10px 0 4px}.gok .btn{min-height:56px;font-size:18px}
+.btn.big{width:100%;min-height:60px;font-size:20px}
+.pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pchip{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.pchip.on{border-color:var(--bink);background:color-mix(in srgb,var(--bink) 10%,var(--bg))}.pchip input{width:22px;height:22px;accent-color:#002e56;flex:none}.pchip span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pchip small{color:var(--mut)}
+.lnk{background:none;border:0;padding:0;color:var(--bink);text-decoration:underline;font:inherit;cursor:pointer}
 .badge{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;border:0;white-space:nowrap}
 .badge.ok{background:color-mix(in srgb,#1f8a4c 15%,transparent);color:light-dark(#17693a,#7fd6a3)}.badge.wait{background:color-mix(in srgb,var(--acc) 30%,transparent);color:var(--ink)}
 .badge.off{background:var(--card);color:var(--mut);border:1px solid var(--line)}.btnb{background:var(--brand);color:#fff;cursor:pointer;min-height:40px}
@@ -138,9 +156,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
  .mag{padding:5px 7px}.mag b{font-size:13px}.mag small{font-size:11px}nav button{padding:10px 14px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="envb" id="envb" hidden></div>
-<header><div class="in"><div class="brandrow"><span class="logo"><img alt="Royal Orée" src="data:image/png;base64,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"></span><h1>Pimp-my-coach</h1><button class="btn sm inst" id="inst" hidden>Installer l’application</button></div><p class="tag">Orée! Orée! Orée! On va tout gagner!</p>
-<nav aria-label="Étapes"><button data-tab="prep">Préparer</button><button data-tab="plan">Plan</button><button data-tab="live">En direct</button><button data-tab="season">Saison</button></nav></div></header>
-<main><div class="upd" id="upd" hidden><span>Une nouvelle version de l’application est prête.</span><button class="btn sm" id="updGo">Recharger</button><span class="note">Faites-le hors match : vos données sont conservées.</span></div><div class="teambar" id="teambar"></div><section id="prep"></section><section id="plan" hidden></section><section id="live" hidden></section><section id="season" hidden></section></main>
+<header><div class="in"><div class="brandrow"><span class="logo"><img alt="Royal Orée" src="data:image/png;base64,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"></span><h1>Pimp-my-coach</h1><div class="hright"><button class="btn sm inst" id="inst" hidden>Installer l’application</button><div class="acctw" id="acctb"></div></div></div><p class="tag">Orée! Orée! Orée! On va tout gagner!</p>
+<nav aria-label="Étapes"><button data-tab="teams">Mes équipes</button><button data-tab="prep">Préparer</button><button data-tab="plan">Plan</button><button data-tab="live">En direct</button><button data-tab="season">Saison</button></nav></div></header>
+<main><div class="upd" id="upd" hidden><span>Une nouvelle version de l’application est prête.</span><button class="btn sm" id="updGo">Recharger</button><span class="note">Faites-le hors match : vos données sont conservées.</span></div><div class="teambar" id="teambar"></div><section id="teams" hidden></section><section id="prep"></section><section id="plan" hidden></section><section id="live" hidden></section><section id="season" hidden></section></main>
+<div class="modal" id="modal" hidden></div>
 <footer><span>Royal Orée · hockey</span><span>by <b>Coach-Lio</b> · <span id="ver"></span></span></footer>
 <script src="config.js"></script>
 <script type="module">{
@@ -362,7 +381,7 @@ function renderTeamBar(){const t=T();const ro=t.ro?`<p class="rob">Cette équipe
  $('#teambar').innerHTML=`<label class="tsel"><span>Équipe</span><select id="tsel">${ST.teams.map(x=>`<option value="${esc(x.id)}"${x.id==t.id?' selected':''}>${esc(x.name||'Sans nom')}</option>`).join('')}</select></label>
  <button class="btn sm" id="tnew">Nouvelle équipe</button><span id="syncb">${syncBadge()}</span><div id="join"></div>${ro}`;renderJoin()}
 $('#teambar').addEventListener('change',e=>{if(e.target.id=='tsel'){ST.cur=e.target.value;bind();save();renderTeamBar();setTab(TAB)}});
-$('#teambar').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id=='tnew'){const t=newTeam('Nouvelle équipe','m',[]);ST.teams.push(t);ST.cur=t.id;bind();save();renderTeamBar();setTab('prep');setTimeout(()=>{const d=$('#tset');if(d){d.open=true;$('#tname')?.focus();$('#tname')?.select()}},0)}});
+$('#teambar').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id=='tnew'){const t=newTeam('Nouvelle équipe','m',[]);ST.teams.push(t);ST.cur=t.id;bind();save();renderTeamBar();setTab('teams');setTimeout(()=>{$('#tname')?.focus();$('#tname')?.select()},0)}});
 
 /* ---------- préparation ---------- */
 function buildCfg(){
@@ -393,13 +412,13 @@ function fmtEditor(m){const pos=posOf(m),F=slots(pos).length;
   <td><select data-ff="c" aria-label="Nombre">${[1,2,3].map(v=>`<option${p.c==v?' selected':''}>${v}</option>`).join('')}</select></td>
   <td>${pos.length>1?`<button class="btn sm" data-fdel>Retirer</button>`:''}</td></tr>`).join('')}
  </tbody></table><p><button class="btn sm" data-fadd="${m}">Ajouter un poste</button></p></div>`}
+let TMODE=null;
 function renderPrep(){
  const t=T(),m=S.mode,pr=posOf(m),F=slots(pr).length,n=+S.np[m]||1,D=+S.Dm[m]||0,w=W();
- const pres=t.players.filter(p=>p.pres&&p.name.trim());
+ const pres=t.players.filter(p=>p.pres&&p.name.trim()),named=t.players.filter(p=>p.name.trim());
  const per=D>0?periods(D,n):[];const lens=[...new Set(per.map(p=>p.e-p.s))].join(' ou ');
  const field=pres.filter(p=>p.id!=S.gk).length,Tm=field>F?(F*D/field):D;
  const opt=(v,cur,x)=>`<option value="${esc(v)}"${String(v)==String(cur)?' selected':''}>${esc(x)}</option>`;
- const posSel=(p,j)=>{const key=m=='indoor'?'pin':'pout',cur=(p[key]||[])[j]||'';return `<select data-f="p${j}" aria-label="Poste ${j+1}">${opt('',cur,'—')}${pr.map(x=>opt(x.id,cur,x.n)).join('')}</select>`};
  $('#prep').innerHTML=`<div class="prepg">
  <div class="card"><h2>Le match</h2>
   <div class="seg" role="group" aria-label="Type de match"><button data-mode="indoor" aria-pressed="${m=='indoor'}">Indoor · ${slots(posOf('indoor')).length+1} sur le terrain</button><button data-mode="outdoor" aria-pressed="${m=='outdoor'}">Outdoor · ${slots(posOf('outdoor')).length+1} sur le terrain</button></div>
@@ -418,9 +437,20 @@ function renderPrep(){
   <button class="btn pri" id="go">Calculer le plan</button>
   <p class="msg" id="msg" role="status"></p>
  </div>
- <div class="card"><h2>${esc(t.name)} <span class="note">· ${pres.length} ${w.prs}</span></h2>
-  <div class="scroll"><table class="stack team"><thead><tr><th>${w.pr}</th><th>Nom</th><th>Niveau</th><th>Poste 1</th><th>Poste 2</th><th>Poste 3</th><th></th></tr></thead><tbody>
-  ${t.players.map(p=>`<tr data-id="${esc(p.id)}"><td><input type="checkbox" class="ck" data-f="pres"${p.pres?' checked':''} aria-label="${w.pr}"></td>
+ <div class="card"><div class="row between"><h2>${w.pr}s <span class="note">· ${pres.length} sur ${named.length}</span></h2><span class="row"><button class="btn sm" id="pAll">Tous</button><button class="btn sm" id="pNone">Aucun</button></span></div>
+  ${named.length?`<div class="pres">${named.map(p=>`<label class="pchip${p.pres?' on':''}"><input type="checkbox" data-pres="${esc(p.id)}"${p.pres?' checked':''}><span>${esc(p.name)}</span><small>niv. ${p.lvl}</small></label>`).join('')}</div>`:`<p class="note">Aucun ${w.j} dans l’équipe. Ajoutez-les dans l’onglet « Mes équipes ».</p>`}
+  <p class="note">Le nom, le niveau et les postes préférés se modifient dans <button class="lnk" data-go="teams">Mes équipes</button>.</p>
+ </div></div>`;
+}
+function renderTeams(){
+ const t=T(),w=W(),m=TMODE||S.mode,pr=posOf(m);
+ const opt=(v,cur,x)=>`<option value="${esc(v)}"${String(v)==String(cur)?' selected':''}>${esc(x)}</option>`;
+ const posSel=(p,j)=>{const key=m=='indoor'?'pin':'pout',cur=(p[key]||[])[j]||'';return `<select data-f="p${j}" aria-label="Poste ${j+1}">${opt('',cur,'—')}${pr.map(x=>opt(x.id,cur,x.n)).join('')}</select>`};
+ $('#teams').innerHTML=`<div class="prepg">
+ <div class="card"><div class="row between"><h2>${esc(t.name)} <span class="note">· ${t.players.length} ${w.js}</span></h2>
+  <div class="seg sm" role="group" aria-label="Postes préférés pour"><button data-tmode="indoor" aria-pressed="${m=='indoor'}">Postes indoor</button><button data-tmode="outdoor" aria-pressed="${m=='outdoor'}">Postes outdoor</button></div></div>
+  <div class="scroll"><table class="stack team"><thead><tr><th>Nom</th><th>Niveau</th><th>Poste 1</th><th>Poste 2</th><th>Poste 3</th><th></th></tr></thead><tbody>
+  ${t.players.map(p=>`<tr data-id="${esc(p.id)}">
    <td><input type="text" data-f="name" value="${esc(p.name)}" aria-label="Nom"></td>
    <td><select data-f="lvl" aria-label="Niveau">${[1,2,3,4].map(v=>opt(v,p.lvl,v)).join('')}</select></td>
    <td>${posSel(p,0)}</td><td>${posSel(p,1)}</td><td>${posSel(p,2)}</td>
@@ -428,9 +458,9 @@ function renderPrep(){
   </tbody></table></div>
   ${t.players.length?'':`<p class="note">Aucun ${w.j} pour l’instant.</p>`}
   <p><button class="btn" id="add">Ajouter un${t.g=='m'?'':'e'} ${w.j}</button></p>
-  <p class="note">Niveau : 1 = débute, 4 = très à l’aise. Les postes proposés suivent le type de match. Connectez-vous dans l’onglet Saison pour synchroniser vos équipes entre téléphone et PC.</p>
+  <p class="note">Niveau : 1 = débute, 4 = très à l’aise. Les postes préférés sont réglés séparément pour l’indoor et l’outdoor.</p>
  </div>
- <details class="card" id="tset"><summary>Réglages de l’équipe</summary>
+ <div class="card" id="tset"><h2>Réglages de l’équipe</h2>
   <div class="form">
    <label class="f">Nom de l’équipe<input type="text" id="tname" value="${esc(t.name)}"></label>
    <label class="f">Équipe de<select id="tg">${opt('f',t.g,'filles')}${opt('m',t.g,'garçons')}</select></label>
@@ -439,31 +469,38 @@ function renderPrep(){
   <p class="note">La ligne donne la couleur et la place sur le terrain (attaque en haut). Les postes sont affichés de gauche à droite dans l’ordre de la liste.</p>
   ${shareHTML(t)}
   ${ST.teams.length>1?`<p><button class="btn sm" id="tdel">${t.cloud&&SYNC.user&&t.owner!=SYNC.user.uid?'Quitter cette équipe':'Supprimer cette équipe'}</button></p>`:''}
- </details></div>`;
+ </div></div>`;
 }
-$('#prep').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');
+const rer=()=>TAB=='teams'?renderTeams():renderPrep();
+for(const box of ['#prep','#teams']){
+$(box).addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');
  if(tr&&tr.dataset.id&&t.dataset.f=='name'){byId(tr.dataset.id).name=t.value;save()}
  if(tr&&tr.dataset.fm&&t.dataset.ff=='n'){posOf(tr.dataset.fm)[+tr.dataset.pi].n=t.value;save()}});
-$('#prep').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr'),team=T();
+$(box).addEventListener('change',e=>{const t=e.target,tr=t.closest('tr'),team=T();
+ if(t.dataset.pres){const p=byId(t.dataset.pres);if(p){p.pres=t.checked;if(!p.pres&&S.gk==p.id)S.gk=''}touchTeam();rer();return}
  if(tr&&tr.dataset.id&&t.dataset.f){const p=byId(tr.dataset.id),f=t.dataset.f;
-  if(f=='pres')p.pres=t.checked;else if(f=='lvl')p.lvl=+t.value;else if(f=='name')p.name=t.value;
-  else{const key=S.mode=='indoor'?'pin':'pout';p[key]=(p[key]||[]).slice();while(p[key].length<3)p[key].push('');p[key][+f.slice(1)]=t.value}
-  touchTeam();renderPrep();return}
- if(tr&&tr.dataset.fm&&t.dataset.ff){const q=posOf(tr.dataset.fm)[+tr.dataset.pi];q[t.dataset.ff]=t.dataset.ff=='n'?(t.value.trim()||'Poste'):+t.value;touchTeam();renderPrep();$('#tset').open=true;return}
- if(t.id=='tname'){team.name=t.value.trim()||'Sans nom';touchTeam();renderTeamBar();renderPrep();$('#tset').open=true;return}
- if(t.id=='tg'){team.g=t.value;touchTeam();renderPrep();$('#tset').open=true;return}
+  if(f=='lvl')p.lvl=+t.value;else if(f=='name')p.name=t.value;
+  else{const key=(TMODE||S.mode)=='indoor'?'pin':'pout';p[key]=(p[key]||[]).slice();while(p[key].length<3)p[key].push('');p[key][+f.slice(1)]=t.value}
+  touchTeam();rer();return}
+ if(tr&&tr.dataset.fm&&t.dataset.ff){const q=posOf(tr.dataset.fm)[+tr.dataset.pi];q[t.dataset.ff]=t.dataset.ff=='n'?(t.value.trim()||'Poste'):+t.value;touchTeam();rer();return}
+ if(t.id=='tname'){team.name=t.value.trim()||'Sans nom';touchTeam();renderTeamBar();rer();return}
+ if(t.id=='tg'){team.g=t.value;touchTeam();rer();return}
  const map={fDate:v=>S.date=v,fOpp:v=>S.opp=v,fD:v=>S.Dm[S.mode]=+v,fN:v=>S.np[S.mode]=+v,fGK:v=>S.gk=v,fGap:v=>S.gap=+v,fLock:v=>S.lock=+v,fFirst:v=>S.first=+v,fRy:v=>S.ry=+v};
- if(map[t.id]){map[t.id](t.value);save();renderPrep()}
+ if(map[t.id]){map[t.id](t.value);save();rer()}
 });
-$('#prep').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const team=T();
- if(t.dataset.mode){S.mode=t.dataset.mode;save();renderPrep()}
+$(box).addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const team=T();
+ if(t.dataset.mode){S.mode=t.dataset.mode;save();rer()}
+ else if(t.dataset.tmode){TMODE=t.dataset.tmode;rer()}
+ else if(t.dataset.go){setTab(t.dataset.go)}
+ else if(t.id=='pAll'||t.id=='pNone'){for(const p of team.players)p.pres=t.id=='pAll';if(t.id=='pNone')S.gk='';touchTeam();rer()}
  else if(t.id=='go')compute();
- else if(t.id=='add'){const id=uid('p');team.players.push({id,name:'',pres:true,lvl:2,pin:[],pout:[]});touchTeam();renderPrep();$(`tr[data-id="${id}"] input[type=text]`)?.focus()}
- else if(t.hasAttribute('data-del')){if(t.dataset.armed){const id=t.closest('tr').dataset.id;team.players=team.players.filter(p=>p.id!=id);if(S.gk==id)S.gk='';touchTeam();renderPrep()}else{t.dataset.armed=1;t.textContent='Confirmer'}}
- else if(t.dataset.fadd){posOf(t.dataset.fadd).push({id:uid('q'),n:'Nouveau poste',l:1,c:1});touchTeam();renderPrep();$('#tset').open=true}
- else if(t.hasAttribute('data-fdel')){const tr=t.closest('tr');if(t.dataset.armed){posOf(tr.dataset.fm).splice(+tr.dataset.pi,1);touchTeam();renderPrep();$('#tset').open=true}else{t.dataset.armed=1;t.textContent='Confirmer'}}
- else if(t.id=='tdel'){if(t.dataset.armed){cloudRemoveTeam(team);ST.teams=ST.teams.filter(x=>x.id!=team.id);ST.cur=ST.teams[0].id;bind();save();renderTeamBar();setTab('prep')}else{t.dataset.armed=1;t.textContent='Confirmer : supprimer l’équipe et son historique dans ce navigateur'}}
+ else if(t.id=='add'){const id=uid('p');team.players.push({id,name:'',pres:true,lvl:2,pin:[],pout:[]});touchTeam();rer();$(`tr[data-id="${id}"] input[type=text]`)?.focus()}
+ else if(t.hasAttribute('data-del')){if(t.dataset.armed){const id=t.closest('tr').dataset.id;team.players=team.players.filter(p=>p.id!=id);if(S.gk==id)S.gk='';touchTeam();rer()}else{t.dataset.armed=1;t.textContent='Confirmer'}}
+ else if(t.dataset.fadd){posOf(t.dataset.fadd).push({id:uid('q'),n:'Nouveau poste',l:1,c:1});touchTeam();rer()}
+ else if(t.hasAttribute('data-fdel')){const tr=t.closest('tr');if(t.dataset.armed){posOf(tr.dataset.fm).splice(+tr.dataset.pi,1);touchTeam();rer()}else{t.dataset.armed=1;t.textContent='Confirmer'}}
+ else if(t.id=='tdel'){if(t.dataset.armed){cloudRemoveTeam(team);ST.teams=ST.teams.filter(x=>x.id!=team.id);ST.cur=ST.teams[0].id;bind();save();renderTeamBar();setTab('teams')}else{t.dataset.armed=1;t.textContent='Confirmer : supprimer l’équipe et son historique dans ce navigateur'}}
 });
+}
 
 /* ---------- plan ---------- */
 function rowsOf(P){const r=[[],[],[]];P.slots.forEach((id,k)=>r[pinfo(P,id).l].push(k));return [r[2],r[1],r[0]].filter(x=>x.length)}
@@ -595,7 +632,7 @@ function tick(){
  set('lpitch',pitchHTML(P,m));
 }
 $('#live').addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t||!PLAN)return;
- if(t.dataset.gt||t.dataset.x||t.dataset.gdel!=null){scoreAct(t);return}
+ if(t.dataset.goal!=null||t.dataset.x||t.dataset.gdel!=null){scoreAct(t);return}
  const P=PLAN,p=P.per[LIVE.k],L=p.e-p.s;
  if(t.dataset.k!=null){LIVE.k=+t.dataset.k;LIVE.acc=0;LIVE.run=false;save();renderLive();return}
  if(t.id=='lgo'){if(LIVE.run){LIVE.acc=el();LIVE.run=false;t.textContent='Démarrer'}else if(el()<L*60){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}LIVE.ts=Date.now();LIVE.run=true;t.textContent='Pause'}save()}
@@ -627,8 +664,7 @@ function injure(x,X){
 const sheet=()=>{if(!LIVE.sheet)LIVE.sheet={goals:[],them:0,pcFor:0,pcAg:0};return LIVE.sheet};
 function scoreHTML(){if(!PLAN)return'';const s=sheet(),P=PLAN,pl=[...P.ids,P.gk],w=W();
  return `<div class="card score"><div class="sb"><div><span class="note">Orée</span><b class="sc">${s.goals.length}</b></div><span class="dash">–</span><div><span class="note">${esc(P.opp||'Adversaire')}</span><b class="sc">${s.them}</b></div></div>
- <div class="row"><select id="gs" aria-label="Qui a marqué">${pl.map(i=>`<option value="${esc(i)}"${LIVE.lastScorer==i?' selected':''}>${esc(pName(i))}</option>`).join('')}<option value=""${LIVE.lastScorer===''?' selected':''}>${w.un}</option></select></div>
- <div class="row"><button class="btn pri" data-gt="jeu">But en jeu</button><button class="btn pri" data-gt="pc">But sur PC</button></div>
+ <p><button class="btn pri big" data-goal>But de l’Orée !</button></p>
  <div class="cnt"><span>But adverse</span><button class="btn sm" data-x="them-" aria-label="Retirer un but adverse">−</button><b>${s.them}</b><button class="btn sm" data-x="them+" aria-label="Ajouter un but adverse">+</button></div>
  <div class="cnt"><span>PC Orée</span><button class="btn sm" data-x="pcFor-" aria-label="Retirer un PC Orée">−</button><b>${s.pcFor}</b><button class="btn sm" data-x="pcFor+" aria-label="Ajouter un PC Orée">+</button></div>
  <div class="cnt"><span>PC adverses</span><button class="btn sm" data-x="pcAg-" aria-label="Retirer un PC adverse">−</button><b>${s.pcAg}</b><button class="btn sm" data-x="pcAg+" aria-label="Ajouter un PC adverse">+</button></div>
@@ -636,7 +672,7 @@ function scoreHTML(){if(!PLAN)return'';const s=sheet(),P=PLAN,pl=[...P.ids,P.gk]
  </div>`}
 function curMin(){const P=PLAN,p=P.per[LIVE.k],L=p.e-p.s;return p.s+Math.min(L-1,Math.floor(Math.min(el(),L*60)/60))+1}
 function scoreAct(t){const s=sheet();
- if(t.dataset.gt){const pid=$('#gs').value;LIVE.lastScorer=pid;s.goals.push({pid,type:t.dataset.gt,tm:curMin()});s.goals.sort((x,y)=>x.tm-y.tm)}
+ if(t.dataset.goal!=null){goalDialog();return}
  else if(t.dataset.x){const f=t.dataset.x.slice(0,-1),d=t.dataset.x.endsWith('+')?1:-1;s[f]=Math.max(0,(+s[f]||0)+d)}
  else s.goals.splice(+t.dataset.gdel,1);
  save();$('#lscore').innerHTML=scoreHTML();}
@@ -741,39 +777,80 @@ function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest(
 const AUTHMSG={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connectez-vous.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d’essais. Réessayez dans quelques minutes.'};
 function syncBadge(){const s=SYNC.status;
  if(s=='on')return SYNC.cache?'<span class="badge off">Hors ligne · synchro au retour du réseau</span>':SYNC.pending?'<span class="badge wait">Synchronisation…</span>':'<span class="badge ok">Synchronisé</span>';
- if(s=='out')return '<button class="badge btnb" data-goacct>Se connecter pour synchroniser</button>';
+ if(s=='out')return '<button class="badge btnb" data-login>Non synchronisé · se connecter</button>';
  if(s=='err')return '<span class="badge off">Synchro indisponible</span>';
  if(s=='nocfg')return '<span class="badge off">Mode local</span>';return ''}
-function acctHTML(){const s=SYNC.status;
- if(s=='nocfg')return `<h3>Synchronisation</h3><p class="note">La synchronisation n’est pas encore configurée (fichier config.js). Les données restent sur cet appareil. Suivez le guide d’installation pour l’activer.</p>`;
- if(s=='init')return `<h3>Synchronisation</h3><p class="note">Chargement…</p>`;
- if(s=='err')return `<h3>Synchronisation</h3><p class="msg">${esc(SYNC.err)}</p>`;
- if(s=='on')return `<h3>Synchronisation</h3><p>Connecté : <b>${esc(SYNC.user.email||'')}</b> · ${syncBadge()}</p>${SYNC.err?`<p class="msg">${esc(SYNC.err)}</p>`:''}<p class="note">Vos équipes, plans et matchs sont les mêmes sur tous les appareils connectés à ce compte, même sans réseau au bord du terrain.</p><p><button class="btn sm" id="aOut">Se déconnecter</button></p>`;
- return `<h3>Synchronisation</h3><p class="note">Connectez-vous avec le même compte sur le téléphone et le PC pour retrouver partout vos équipes et vos matchs.</p>
- <form id="aForm" class="form"><label class="f">E-mail<input type="email" id="aMail" autocomplete="username" required></label><label class="f">Mot de passe<input type="password" id="aPw" autocomplete="current-password" minlength="6" required></label></form>
- <p class="row"><button class="btn pri" id="aIn">Se connecter</button><button class="btn" id="aNew">Créer un compte</button><button class="btn sm" id="aReset">Mot de passe oublié</button></p><p class="msg" id="aMsg"></p>`}
 function shareHTML(t){
  if(!(t.cloud&&SYNC.user))return `<p class="note">Partage : connectez-vous (onglet Saison) pour partager cette équipe avec un autre coach.</p>`;
  return `<div class="share"><h4>Partager avec un autre coach</h4><p class="note">Donnez ce code : la personne le saisit dans « Rejoindre une équipe ». Elle pourra voir et modifier l’équipe et ses matchs.</p>
  <p class="row"><code class="code">${esc(t.id)}</code><button class="btn sm" id="cpCode">Copier le code</button><span class="note" id="cpMsg"></span></p>
  <p class="note">${arr(t.members).length} coach${arr(t.members).length>1?'s':''} sur cette équipe.</p></div>`}
-function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();if(TAB=='season'){const a=$('#acct');if(a&&!(document.activeElement&&a.contains(document.activeElement)))a.innerHTML=acctHTML()}renderJoin()}
+function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();renderAcct();renderJoin()}
 function renderJoin(){const j=$('#join');if(!j)return;const show=SYNC.status=='on';if(j.dataset.on==String(show))return;j.dataset.on=String(show);
  j.innerHTML=show?`<details><summary>Rejoindre une équipe</summary><p class="row"><input type="text" id="jCode" placeholder="Code reçu" aria-label="Code d’équipe"><button class="btn sm" id="jGo">Rejoindre</button></p><p class="msg" id="jMsg"></p></details>`:''}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.goacct!=null){setTab('season');setTimeout(()=>$('#aMail')?.focus(),0);return}
+ if(b.dataset.login!=null){loginDialog();return}
  if(b.id=='fExp'){exportFile();return}
  if(b.id=='cpCode'){try{await navigator.clipboard.writeText(T().id);$('#cpMsg').textContent='Copié.'}catch(err){$('#cpMsg').textContent='Sélectionnez le code et copiez-le.'}return}
  if(b.id=='jGo'){const code=($('#jCode').value||'').trim(),m=$('#jMsg');if(!/^[A-Za-z0-9_-]{4,64}$/.test(code)){m.textContent='Code non valide.';return}
   const{F,db}=FB;m.textContent='Connexion à l’équipe…';
   try{await F.updateDoc(F.doc(db,'teams',code),{members:F.arrayUnion(SYNC.user.uid)});ST.cur=code;m.textContent='Équipe rejointe.'}catch(err){m.textContent='Code inconnu ou accès refusé.'}return}
- if(!FB)return;const{Au,auth}=FB;
- if(b.id=='aOut'){await Au.signOut(auth);return}
+
+});
+
+/* ---------- fenêtres (modales) ---------- */
+let MODAL=null;
+function openModal(kind,title,body){MODAL=kind;const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="row between"><h3 id="mTitle">${title}</h3><button class="btn sm" data-close aria-label="Fermer">Fermer</button></div>${body}</div>`;m.hidden=false;document.body.classList.add('noscroll');setTimeout(()=>{const f=m.querySelector('input,.pick');f&&f.focus()},30)}
+function closeModal(){MODAL=null;$('#modal').hidden=true;$('#modal').innerHTML='';document.body.classList.remove('noscroll')}
+$('#modal').addEventListener('click',e=>{if(e.target.id=='modal'||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&MODAL)closeModal()});
+
+/* ---------- compte (coin supérieur droit) ---------- */
+function renderAcct(){const b=$('#acctb');if(!b)return;const s=SYNC.status;
+ const h=s=='on'?`<button class="acct" id="acctBtn" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc((SYNC.user.email||'?')[0].toUpperCase())}</span><span class="am">${esc(SYNC.user.email||'Mon compte')}</span></button>
+  <div class="menu" id="acctMenu" role="menu" hidden><p class="note">Connecté : ${esc(SYNC.user.email||'')}</p><button role="menuitem" id="mPw">Changer le mot de passe</button><button role="menuitem" id="mOut">Se déconnecter</button></div>`
+  :s=='out'?'<button class="btn sm login" data-login>Login</button>':'';
+ if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+ if(s=='on'&&MODAL=='login')closeModal();
+}
+function loginDialog(){if(!FB)return;openModal('login','Connexion',`<form id="aForm" class="mform" onsubmit="return false"><label class="f">E-mail<input type="email" id="aMail" autocomplete="username" required></label><label class="f">Mot de passe<input type="password" id="aPw" autocomplete="current-password" minlength="6" required></label></form>
+ <p class="row"><button class="btn pri" id="aIn">Se connecter</button><button class="btn" id="aNew">Créer un compte</button></p><p><button class="lnk" id="aReset">Mot de passe oublié</button></p><p class="msg" id="aMsg" role="status"></p>
+ <p class="note">Utilisez le même compte sur le téléphone et le PC pour retrouver partout vos équipes et vos matchs.</p>`)}
+function pwDialog(){openModal('pw','Changer le mot de passe',`<form class="mform" onsubmit="return false"><label class="f">Mot de passe actuel<input type="password" id="pCur" autocomplete="current-password"></label><label class="f">Nouveau mot de passe<input type="password" id="pNew" autocomplete="new-password" minlength="6"></label><label class="f">Confirmer le nouveau mot de passe<input type="password" id="pNew2" autocomplete="new-password" minlength="6"></label></form>
+ <p class="row"><button class="btn pri" id="pGo">Enregistrer</button></p><p class="msg" id="pMsg" role="status"></p>`)}
+document.addEventListener('click',async e=>{const b=e.target.closest('button'),menu=$('#acctMenu');
+ if(menu&&!menu.hidden&&!(e.target.closest('#acctMenu')||e.target.closest('#acctBtn'))){menu.hidden=true;$('#acctBtn')?.setAttribute('aria-expanded','false')}
+ if(!b||!FB)return;const{Au,auth}=FB;
+ if(b.id=='acctBtn'){const open=menu.hidden;menu.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
+ if(b.id=='mOut'){menu.hidden=true;await Au.signOut(auth);return}
+ if(b.id=='mPw'){menu.hidden=true;pwDialog();return}
  if(b.id=='aIn'||b.id=='aNew'||b.id=='aReset'){const mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
   try{if(b.id=='aReset'){if(!mail){m.textContent='Indiquez d’abord votre e-mail.';return}await Au.sendPasswordResetEmail(auth,mail);m.textContent='E-mail de réinitialisation envoyé.';return}
    if(!mail||pw.length<6){m.textContent='Indiquez un e-mail et un mot de passe (6 caractères minimum).';return}
    m.textContent='Connexion…';b.id=='aIn'?await Au.signInWithEmailAndPassword(auth,mail,pw):await Au.createUserWithEmailAndPassword(auth,mail,pw)}
-  catch(err){m.textContent=AUTHMSG[err&&err.code]||'Connexion impossible. Réessayez.'}}
+  catch(err){m.textContent=AUTHMSG[err&&err.code]||'Connexion impossible. Réessayez.'}return}
+ if(b.id=='pGo'){const cur=$('#pCur').value,n1=$('#pNew').value,n2=$('#pNew2').value,m=$('#pMsg');
+  if(!cur){m.textContent='Indiquez le mot de passe actuel.';return}if(n1.length<6){m.textContent='Le nouveau mot de passe doit avoir 6 caractères minimum.';return}if(n1!==n2){m.textContent='Les deux nouveaux mots de passe ne sont pas identiques.';return}
+  try{m.textContent='Enregistrement…';const u=auth.currentUser;await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,cur));await Au.updatePassword(u,n1);
+   $('.mbox').innerHTML='<h3>Mot de passe modifié</h3><p>Utilisez le nouveau mot de passe sur vos autres appareils.</p><p><button class="btn pri" data-close>Fermer</button></p>'}
+  catch(err){m.textContent=err&&(err.code=='auth/invalid-credential'||err.code=='auth/wrong-password')?'Mot de passe actuel incorrect.':AUTHMSG[err&&err.code]||'Modification impossible. Réessayez.'}}
+});
+
+/* ---------- fenêtre « But » ---------- */
+let GPICK=null;
+function goalDialog(){const P=PLAN,w=W(),m=Math.max(0,curMin()-1),on=new Set();for(const i of P.ids)if(P.grid[i][m]>=0)on.add(i);
+ const field=P.ids.filter(i=>on.has(i)),bench=P.ids.filter(i=>!on.has(i)&&(P.out[i]==null||m<P.out[i]));
+ GPICK=null;const btn=i=>`<button class="pick" data-pick="${esc(i)}" aria-pressed="false">${esc(pName(i))}</button>`;
+ openModal('goal',`But de l’Orée · ${curMin()}′`,`<p>Qui a marqué ?</p>
+ <h4>Sur le terrain</h4><div class="picks">${field.map(btn).join('')}${btn(P.gk)}</div>
+ ${bench.length?`<h4>Sur le banc</h4><div class="picks">${bench.map(btn).join('')}</div>`:''}
+ <div class="picks"><button class="pick" data-pick="" aria-pressed="false">${w.un}</button></div>
+ <p class="note" id="gSel">Choisissez ${T().g=='m'?'le buteur':'la buteuse'}, puis le type de but.</p>
+ <div class="gok"><button class="btn pri" data-gtype="pc" disabled>But sur PC</button><button class="btn pri" data-gtype="jeu" disabled>But en jeu</button></div>`)}
+$('#modal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||MODAL!='goal')return;
+ if(b.dataset.pick!=null){GPICK=b.dataset.pick;for(const x of document.querySelectorAll('#modal .pick'))x.setAttribute('aria-pressed',String(x===b));
+  for(const x of document.querySelectorAll('#modal [data-gtype]'))x.disabled=false;$('#gSel').textContent=pName(GPICK)+' : but sur PC ou en jeu ?';return}
+ if(b.dataset.gtype&&GPICK!=null){const s=sheet();s.goals.push({pid:GPICK,type:b.dataset.gtype,tm:curMin()});s.goals.sort((x,y)=>x.tm-y.tm);LIVE.lastScorer=GPICK;save();closeModal();$('#lscore').innerHTML=scoreHTML()}
 });
 
 /* ---------- saison ---------- */
@@ -815,7 +892,6 @@ function renderSeason(){
  const st=stats(ms),b=st.b,conv=Math.max(b.pcf,b.pcg)?Math.round(100*b.pcg/Math.max(b.pcf,b.pcg)):0,maxMin=Math.max(1,...st.tp.map(x=>x.min));
  const res=m=>{const u=num(m.us),x=num(m.them);return u>x?'<span class="res v">V</span>':u==x?'<span class="res n">N</span>':'<span class="res d">D</span>'};
  box.innerHTML=`${sheetHTML()}
- <div class="card" id="acct">${acctHTML()}</div>
  <div class="card" id="filecard">${fileCardHTML()}</div>
  <div class="card"><div class="row between"><h2>La saison · ${esc(t.name)}</h2><div class="seg sm" role="group" aria-label="Filtre">${[['all','Tout'],['indoor','Indoor'],['outdoor','Outdoor']].map(([v,x])=>`<button data-f="${v}" aria-pressed="${FILTER==v}">${x}</button>`).join('')}</div></div>
  ${ms.length?`<div class="stats">
@@ -852,8 +928,8 @@ $('#season').addEventListener('change',e=>{const t=e.target;if(!PLAN||t.id=='fIm
 
 /* ---------- onglets ---------- */
 function setTab(t){TAB=t;save();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.tab==t);
- for(const s of ['prep','plan','live','season'])$('#'+s).hidden=s!=t;
- if(t=='prep')renderPrep();if(t=='plan')renderPlan();if(t=='live')renderLive();if(t=='season')renderSeason()}
+ for(const s of ['teams','prep','plan','live','season'])$('#'+s).hidden=s!=t;
+ if(t=='teams')renderTeams();if(t=='prep')renderPrep();if(t=='plan')renderPlan();if(t=='live')renderLive();if(t=='season')renderSeason()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 setInterval(tick,250);
 renderTeamBar();setTab(TAB);initSync();
