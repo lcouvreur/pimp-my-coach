@@ -134,7 +134,7 @@ footer{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 .envb+header{padding-top:16px}
 .upd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:color-mix(in srgb,var(--acc) 30%,var(--bg));border:1px solid var(--acc);border-radius:14px;padding:10px 14px;margin-bottom:16px}.upd[hidden]{display:none}
 .rob{flex-basis:100%;margin:0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--ink);font-weight:600}
-.eq{margin:8px 0 0}.fmt h4{margin-top:4px}.fmt td input[type=text]{min-width:9em}
+.eq{margin:8px 0 0;display:grid;gap:20px;max-width:760px}.fmt{border-top:1px solid var(--line);padding-top:12px}.fmt:first-child{border-top:0;padding-top:0}.fmt h4{margin-top:4px}.fmt td input[type=text]{min-width:9em}
 h4{font:600 18px Outfit,sans-serif;margin:16px 0 8px}
 .score .sb{display:flex;align-items:center;justify-content:center;gap:18px;text-align:center;margin-bottom:12px}.score .sb>div{display:grid}
 .sc{font:600 clamp(48px,10vw,72px)/1 Outfit,sans-serif;color:var(--bink);font-variant-numeric:tabular-nums}.dash{font:600 40px Outfit,sans-serif;color:var(--mut)}
@@ -406,12 +406,12 @@ function compute(){
 }
 function fmtEditor(m){const pos=posOf(m),F=slots(pos).length;
  return `<div class="fmt"><h4>${m=='indoor'?'Indoor':'Outdoor'} · ${F+1} sur le terrain</h4>
- <table class="stack"><thead><tr><th>Poste</th><th>Ligne</th><th>Nombre</th><th></th></tr></thead><tbody>
+ <div class="scroll"><table class="stack"><thead><tr><th>Poste</th><th>Ligne</th><th>Nombre</th><th></th></tr></thead><tbody>
  ${pos.map((p,j)=>`<tr data-fm="${m}" data-pi="${j}"><td><input type="text" data-ff="n" value="${esc(p.n)}" aria-label="Nom du poste"></td>
   <td><select data-ff="l" aria-label="Ligne">${LN.map((x,l)=>`<option value="${l}"${p.l==l?' selected':''}>${x}</option>`).join('')}</select></td>
   <td><select data-ff="c" aria-label="Nombre">${[1,2,3].map(v=>`<option${p.c==v?' selected':''}>${v}</option>`).join('')}</select></td>
   <td>${pos.length>1?`<button class="btn sm" data-fdel>Retirer</button>`:''}</td></tr>`).join('')}
- </tbody></table><p><button class="btn sm" data-fadd="${m}">Ajouter un poste</button></p></div>`}
+ </tbody></table></div><p><button class="btn sm" data-fadd="${m}">Ajouter un poste</button></p></div>`}
 let TMODE=null;
 function renderPrep(){
  const t=T(),m=S.mode,pr=posOf(m),F=slots(pr).length,n=+S.np[m]||1,D=+S.Dm[m]||0,w=W();
@@ -465,7 +465,7 @@ function renderTeams(){
    <label class="f">Nom de l’équipe<input type="text" id="tname" value="${esc(t.name)}"></label>
    <label class="f">Équipe de<select id="tg">${opt('f',t.g,'filles')}${opt('m',t.g,'garçons')}</select></label>
   </div>
-  <div class="grid2 eq">${fmtEditor('indoor')}${fmtEditor('outdoor')}</div>
+  <div class="eq">${fmtEditor('indoor')}${fmtEditor('outdoor')}</div>
   <p class="note">La ligne donne la couleur et la place sur le terrain (attaque en haut). Les postes sont affichés de gauche à droite dans l’ordre de la liste.</p>
   ${shareHTML(t)}
   ${ST.teams.length>1?`<p><button class="btn sm" id="tdel">${t.cloud&&SYNC.user&&t.owner!=SYNC.user.uid?'Quitter cette équipe':'Supprimer cette équipe'}</button></p>`:''}
@@ -781,7 +781,7 @@ function syncBadge(){const s=SYNC.status;
  if(s=='err')return '<span class="badge off">Synchro indisponible</span>';
  if(s=='nocfg')return '<span class="badge off">Mode local</span>';return ''}
 function shareHTML(t){
- if(!(t.cloud&&SYNC.user))return `<p class="note">Partage : connectez-vous (onglet Saison) pour partager cette équipe avec un autre coach.</p>`;
+ if(!(t.cloud&&SYNC.user))return `<p class="note">Partage : connectez-vous (bouton Login en haut à droite) pour partager cette équipe avec un autre coach.</p>`;
  return `<div class="share"><h4>Partager avec un autre coach</h4><p class="note">Donnez ce code : la personne le saisit dans « Rejoindre une équipe ». Elle pourra voir et modifier l’équipe et ses matchs.</p>
  <p class="row"><code class="code">${esc(t.id)}</code><button class="btn sm" id="cpCode">Copier le code</button><span class="note" id="cpMsg"></span></p>
  <p class="note">${arr(t.members).length} coach${arr(t.members).length>1?'s':''} sur cette équipe.</p></div>`}
