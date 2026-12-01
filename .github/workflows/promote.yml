@@ -1,0 +1,59 @@
+# Bouton « Passer en production » : la production devient exactement
+# la version testée sur dev, avec un numéro de version et une note de version.
+name: Passer en production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Vérifier le numéro de version
+        id: v
+        run: |
+          set -euo pipefail
+          git fetch origin dev --tags
+          ver="$(git show origin/dev:VERSION | tr -d ' \r\n')"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then
+            echo "::error::La version $ver est déjà en production. Augmentez le numéro dans le fichier VERSION sur la branche dev."
+            exit 1
+          fi
+
+      - name: Copier dev vers main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git read-tree -u --reset origin/dev
+          git commit --allow-empty -m "Version ${{ steps.v.outputs.version }} en production"
+          git tag -a "v${{ steps.v.outputs.version }}" -m "Version ${{ steps.v.outputs.version }}"
+          git push origin main --follow-tags
+
+      - name: Créer la note de version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${{ steps.v.outputs.version }}"
+          awk -v v="## $ver" 'index($0,v)==1{p=1;next} /^## /{if(p)exit} p' CHANGELOG.md > notes.md || true
+          [ -s notes.md ] || echo "Version $ver" > notes.md
+          gh release create "v$ver" --title "Version $ver" --notes-file notes.md
+
+  deploy:
+    needs: promote
+    uses: ./.github/workflows/deploy.yml
