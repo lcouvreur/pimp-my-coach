@@ -1,0 +1,49 @@
+# Bouton « Revenir à une version » : remet en production une version déjà publiée.
+# Les données (équipes, matchs) ne sont jamais touchées.
+name: Revenir à une version
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à remettre en production (ex. 1.1.0)"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Remettre la version demandée
+        env:
+          VER: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          ver="${VER#v}"
+          if ! git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then
+            echo "::error::La version $ver n'existe pas. Versions disponibles : $(git tag -l 'v*' | tr '\n' ' ')"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git read-tree -u --reset "v$ver"
+          git checkout HEAD -- config/prod.js 2>/dev/null || true
+          git commit --allow-empty -m "Retour à la version $ver"
+          git push origin main
+
+  deploy:
+    needs: rollback
+    uses: ./.github/workflows/deploy.yml
