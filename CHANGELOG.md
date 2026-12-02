@@ -5,6 +5,9 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 1.6.0
+- Réglages de l’équipe : case « Avec gardien(ne) », réglée séparément pour l’indoor et l’outdoor. Sans gardien, tous les joueurs présents tournent sur le terrain ; le terrain compte un joueur de moins (ajoutez un poste si besoin).
+
 ## 1.5.0 — sécurité
 - Toutes les données reçues (synchronisation, fichiers importés, appareil) sont contrôlées avant affichage : plus d’injection de code possible par un coach invité, plus de plantage sur une donnée abîmée.
 - Politique de sécurité du contenu (CSP) ; le code est dans un fichier séparé.
