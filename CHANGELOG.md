@@ -5,6 +5,15 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 1.5.0 — sécurité
+- Toutes les données reçues (synchronisation, fichiers importés, appareil) sont contrôlées avant affichage : plus d’injection de code possible par un coach invité, plus de plantage sur une donnée abîmée.
+- Politique de sécurité du contenu (CSP) ; le code est dans un fichier séparé.
+- Partage : codes d’invitation aléatoires de 24 caractères, créés et révoqués par le propriétaire ; l’identifiant d’équipe ne permet plus de rejoindre une équipe.
+- Règles d’accès : seul le propriétaire gère les membres et supprime un match ; un membre peut quitter l’équipe.
+- La déconnexion efface les équipes de l’appareil (elles restent dans le compte).
+- Nouveaux comptes : mot de passe d’au moins 10 caractères et e-mail de vérification.
+- Publication : numéro de version contrôlé, actions GitHub figées par empreinte.
+
 ## 1.4.0
 - Bulles « i » à côté des titres : une explication de chaque encadré s’ouvre d’un clic.
 - Feuille de match : champ libre « Commentaires sur le match », visible et modifiable dans l’historique.

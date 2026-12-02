@@ -18,7 +18,7 @@ jobs:
   promote:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           fetch-depth: 0
@@ -29,6 +29,7 @@ jobs:
           set -euo pipefail
           git fetch origin dev --tags
           ver="$(git show origin/dev:VERSION | tr -d ' \r\n')"
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Le fichier VERSION doit contenir un numéro du type 1.2.3"; exit 1; fi
           echo "version=$ver" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/v$ver" >/dev/null; then
             echo "::error::La version $ver est déjà en production. Augmentez le numéro dans le fichier VERSION sur la branche dev."
@@ -36,20 +37,23 @@ jobs:
           fi
 
       - name: Copier dev vers main
+        env:
+          VER: ${{ steps.v.outputs.version }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git read-tree -u --reset origin/dev
-          git commit --allow-empty -m "Version ${{ steps.v.outputs.version }} en production"
-          git tag -a "v${{ steps.v.outputs.version }}" -m "Version ${{ steps.v.outputs.version }}"
+          git commit --allow-empty -m "Version $VER en production"
+          git tag -a "v$VER" -m "Version $VER"
           git push origin main --follow-tags
 
       - name: Créer la note de version
         env:
           GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.version }}
         run: |
-          ver="${{ steps.v.outputs.version }}"
+          ver="$VER"
           awk -v v="## $ver" 'index($0,v)==1{p=1;next} /^## /{if(p)exit} p' CHANGELOG.md > notes.md || true
           [ -s notes.md ] || echo "Version $ver" > notes.md
           gh release create "v$ver" --title "Version $ver" --notes-file notes.md

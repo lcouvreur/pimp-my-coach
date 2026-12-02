@@ -23,19 +23,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Récupérer la production (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           path: prod
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Récupérer le test (dev)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         continue-on-error: true
         with:
           ref: dev
           path: dev
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Assembler le site
         run: |
@@ -46,6 +48,7 @@ jobs:
             cp -r "$src/app/." "$out/"
             cp "$src/config/$env.js" "$out/config.js"
             ver="$(tr -d ' \r\n' < "$src/VERSION")"
+            if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::Le fichier VERSION de $env doit contenir un numéro du type 1.2.3"; exit 1; fi
             if [ "$env" = "dev" ]; then ver="$ver-dev.$(git -C "$src" rev-parse --short HEAD)"; fi
             sed -i "s/__VERSION__/$ver/g; s/__ENV__/$env/g" "$out/index.html" "$out/sw.js"
             echo "$env : version $ver"
@@ -54,8 +57,8 @@ jobs:
           if [ -d dev/app ]; then build dev _site/dev dev; fi
           touch _site/.nojekyll
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
 
@@ -67,4 +70,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
