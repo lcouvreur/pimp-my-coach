@@ -182,7 +182,7 @@ const DEF_FMT=g=>({indoor:[{id:'el',n:'Éléphant',l:0,c:2},{id:'et',n:'Étoile'
  outdoor:[{id:'bg',n:'Back gauche',l:0,c:1},{id:'lib',n:'Libéro',l:0,c:1},{id:'bd',n:'Back droit',l:0,c:1},{id:'mg',n:'Milieu gauche',l:1,c:1},{id:'mm',n:'Milieu-milieu',l:1,c:1},{id:'md',n:'Milieu droit',l:1,c:1},{id:'at',n:g=='m'?'Attaquant':'Attaquante',l:2,c:1}]});
 const DEF_SET=()=>({mode:'indoor',Dm:{indoor:40,outdoor:50},np:{indoor:4,outdoor:2},gk:'',gap:2,lock:3,first:3,ry:2,seed:1,date:'',opp:''});
 const newLive=()=>({k:0,acc:0,ts:0,run:false,done:{},beeped:{},sheet:null,savedId:null,lastScorer:null,closed:false});
-const newTeam=(name,g,players)=>({sample:false,id:uid('t'),name,g:g||'f',fmt:DEF_FMT(g),players:players||[],brief:{indoor:'',outdoor:''},set:DEF_SET(),plan:null,live:newLive(),matches:[],del:[],upd:Date.now()});
+const newTeam=(name,g,players)=>({sample:false,id:uid('t'),name,g:g||'f',fmt:DEF_FMT(g),players:players||[],brief:{indoor:'',outdoor:''},keeper:{indoor:true,outdoor:true},set:DEF_SET(),plan:null,live:newLive(),matches:[],del:[],upd:Date.now()});
 const SAMPLE=[['Alice',3,['li','et'],['at','md','mg']],['Bérénice',2,['el'],['bg','lib']],['Chloé',4,['et','li'],['mm','at']],['Daphné',2,['el','et'],['bd','md']],['Elsa',3,['li'],['mg','at']],['Fanny',1,['el'],['lib','bd']],['Gabrielle',4,['el','et'],['lib','mm']],['Inès',2,['li','et'],['md','mg']],['Julia',3,['et'],['mm','md']],['Lou',2,[],[]]]
  .map((a,i)=>({id:'p'+(i+1),name:a[0],pres:true,lvl:a[1],pin:a[2],pout:a[3]}));
 function cleanPlayers(pl){return arr(pl).slice(0,60).filter(x=>x&&typeof x.name=='string').map(x=>({id:cid(x.id)||uid('p'),name:cstr(x.name,60),pres:x.pres!==false,lvl:cint(x.lvl,1,4,2),pin:arr(x.pin).slice(0,3).map(v=>cid(v)),pout:arr(x.pout).slice(0,3).map(v=>cid(v))}))}
@@ -206,8 +206,8 @@ function cleanPlan(p){try{
  const slots=arr(p.slots).map(cid);if(!slots.length||slots.length>12||slots.some(s=>!pids.has(s)))return null;const F=slots.length;
  const per=arr(p.per).slice(0,6).map(x=>({s:cint(x&&x.s,0,D,-1),e:cint(x&&x.e,0,D,-1)}));
  if(!per.length||per.some((x,k)=>x.s<0||x.e<=x.s||(k&&x.s!==per[k-1].e))||per[0].s!==0||per[per.length-1].e!==D)return null;
- const ids=[...new Set(arr(p.ids).map(cid).filter(Boolean))].slice(0,40),gk=cid(p.gk);if(!gk||ids.length<F)return null;
- const idset=new Set([...ids,gk]),names={};for(const i of idset)names[i]=cstr(p.names&&p.names[i],60);
+ const ids=[...new Set(arr(p.ids).map(cid).filter(Boolean))].slice(0,40),gk=cid(p.gk);if(ids.length<F)return null;
+ const idset=new Set([...ids,gk].filter(Boolean)),names={};for(const i of idset)names[i]=cstr(p.names&&p.names[i],60);
  const grid={};for(const i of ids){const g=arr(p.grid&&p.grid[i]);grid[i]=Array.from({length:D},(_,m)=>cint(g[m],-1,F-1,-1))}
  const pid_=x=>{const v=cid(x);return idset.has(v)?v:''};
  const fld=f=>{const a=arr(f).slice(0,F).map(x=>x==null?null:pid_(x)||null);while(a.length<F)a.push(null);return a};
@@ -219,12 +219,13 @@ function cleanPlan(p){try{
  return{pid:cid(p.pid)||'g0',mode:p.mode=='outdoor'?'outdoor':'indoor',pos,D,per,slots,F,gk,ids,names,ev,grid,out,date:cdate(p.date),opp:cstr(p.opp,80),
   seed:cint(p.seed,1,1e9,1),gap:cint(p.gap,1,5,2),lock:cint(p.lock,0,5,3),first:cint(p.first,1,5,1),ry:cint(p.ry,1,3,2)};
 }catch(e){return null}}
+function cleanKeeper(k){k=k||{};return{indoor:k.indoor!==false,outdoor:k.outdoor!==false}}
 function cleanBrief(b){b=b||{};return{indoor:String(b.indoor||'').slice(0,4000),outdoor:String(b.outdoor||'').slice(0,4000)}}
 function cleanFmt(f){if(!f)return null;const o={};for(const m of['indoor','outdoor']){const a=cleanPos(f[m]);if(!a.length)return null;o[m]=a}return o}
 let ST=null;
 try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
 if(!ST||!Array.isArray(ST.teams)||!ST.teams.length){const t=newTeam('U11G-2','f',SAMPLE);t.set.gk='p10';t.sample=true;ST={cur:t.id,teams:[t],tab:'prep'}}
-for(const t of ST.teams){if(!(num(t.schema)>SCHEMA)){migrate(t,TEAM_MIG);t.matches=arr(t.matches).map(m=>migrate(m,MATCH_MIG))}t.id=cid(t.id)||uid('t');t.name=cstr(t.name||'Équipe',60);t.set=cleanSet(t.set);t.plan=cleanPlan(t.plan);t.live=Object.assign(newLive(),t.live||{},{run:false,beeped:{}});t.live.sheet=cleanSheet(t.live.sheet);t.live.savedId=cid(t.live.savedId)||null;t.live.k=cint(t.live.k,0,5,0);t.live.acc=Math.max(0,num(t.live.acc));t.matches=arr(t.matches);t.del=arr(t.del);t.fmt=cleanFmt(t.fmt)||DEF_FMT(t.g);t.players=cleanPlayers(t.players);t.brief=cleanBrief(t.brief);t.g=t.g=='m'?'m':'f';t.upd=num(t.upd)}
+for(const t of ST.teams){if(!(num(t.schema)>SCHEMA)){migrate(t,TEAM_MIG);t.matches=arr(t.matches).map(m=>migrate(m,MATCH_MIG))}t.id=cid(t.id)||uid('t');t.name=cstr(t.name||'Équipe',60);t.set=cleanSet(t.set);t.plan=cleanPlan(t.plan);t.live=Object.assign(newLive(),t.live||{},{run:false,beeped:{}});t.live.sheet=cleanSheet(t.live.sheet);t.live.savedId=cid(t.live.savedId)||null;t.live.k=cint(t.live.k,0,5,0);t.live.acc=Math.max(0,num(t.live.acc));t.matches=arr(t.matches);t.del=arr(t.del);t.fmt=cleanFmt(t.fmt)||DEF_FMT(t.g);t.players=cleanPlayers(t.players);t.brief=cleanBrief(t.brief);t.keeper=cleanKeeper(t.keeper);t.g=t.g=='m'?'m':'f';t.upd=num(t.upd)}
 let TAB=ST.tab||'prep',pmv=0,AC=null,S,PLAN,LIVE,FILTER='all';
 const T=()=>ST.teams.find(t=>t.id==ST.cur)||ST.teams[0];
 function bind(){const t=T();ST.cur=t.id;S=t.set;PLAN=t.plan;LIVE=t.live}
@@ -236,6 +237,8 @@ function touchTeam(){T().sample=false;save()}
 const byId=id=>T().players.find(p=>p.id==id);
 const lvlOf=i=>+(byId(i)?.lvl)||2;
 const posOf=m=>T().fmt[m];
+const hasKeeper=m=>T().keeper[m]!==false;
+const onField=m=>slots(posOf(m)).length+(hasKeeper(m)?1:0);
 const prefOf=(i,m)=>{const ok=new Set(posOf(m).map(p=>p.id));return (byId(i)?.[m=='indoor'?'pin':'pout']||[]).filter(x=>x&&ok.has(x))};
 const lab=(n,k)=>(n==4?'Q':n==2?'MT':'P')+(k+1);
 const plab=(n,k)=>(n==4?'Quart-temps ':n==2?'Mi-temps ':'Période ')+(k+1);
@@ -260,10 +263,11 @@ function buildCfg(){
  const m=S.mode,pos=posOf(m),F=slots(pos).length,n=Math.max(1,Math.round(+S.np[m]||1)),D=Math.round(+S.Dm[m]||0),w=W();
  if(D<n*(+S.lock+(+S.first)+1))return 'La durée est trop courte pour ce nombre de périodes.';
  const pres=T().players.filter(p=>p.pres&&p.name.trim());
- if(!pres.some(p=>p.id==S.gk))return `Choisissez un${T().g=='m'?'':'e'} ${w.gkm} parmi les ${w.js} ${w.prs}.`;
- const ids=pres.filter(p=>p.id!=S.gk).map(p=>p.id);
- if(ids.length<F)return `Il faut au moins ${F} ${w.js} de champ en plus du ${w.gkm} (${w.prs} : ${ids.length}).`;
- return mkCfg({mode:m,pos,D,per:periods(D,n),ids,lvlOf,prefOf:i=>prefOf(i,m),gk:S.gk,t0:0,init:null,gap:+S.gap,lock:+S.lock,first:+S.first,ry:+S.ry});
+ const kp=hasKeeper(m);
+ if(kp&&!pres.some(p=>p.id==S.gk))return `Choisissez un${T().g=='m'?'':'e'} ${w.gkm} parmi les ${w.js} ${w.prs}.`;
+ const ids=pres.filter(p=>!kp||p.id!=S.gk).map(p=>p.id);
+ if(ids.length<F)return kp?`Il faut au moins ${F} ${w.js} de champ en plus du ${w.gkm} (${w.prs} : ${ids.length}).`:`Il faut au moins ${F} ${w.js} (${w.prs} : ${ids.length}).`;
+ return mkCfg({mode:m,pos,D,per:periods(D,n),ids,lvlOf,prefOf:i=>prefOf(i,m),gk:kp?S.gk:'',t0:0,init:null,gap:+S.gap,lock:+S.lock,first:+S.first,ry:+S.ry});
 }
 function compute(){
  const c=buildCfg(),msg=$('#msg');
@@ -276,8 +280,9 @@ function compute(){
   t.live=newLive();bind();pmv=0;save();setTab('plan');
  },30);
 }
-function fmtEditor(m){const pos=posOf(m),F=slots(pos).length;
- return `<div class="fmt"><h4>${m=='indoor'?'Indoor':'Outdoor'} · ${F+1} sur le terrain</h4>
+function fmtEditor(m){const w=W(),pos=posOf(m);
+ return `<div class="fmt"><h4>${m=='indoor'?'Indoor':'Outdoor'} · ${onField(m)} sur le terrain</h4>
+ <label class="kchk"><input type="checkbox" data-keeper="${m}"${hasKeeper(m)?' checked':''}> Avec ${w.gkm} (${w.le} ${w.gkm} reste sur le terrain tout le match, hors calcul du temps de jeu)</label>
  <div class="scroll"><table class="stack"><thead><tr><th>Poste</th><th>Ligne</th><th>Nombre</th><th></th></tr></thead><tbody>
  ${pos.map((p,j)=>`<tr data-fm="${m}" data-pi="${j}"><td><input type="text" data-ff="n" value="${esc(p.n)}" aria-label="Nom du poste"></td>
   <td><select data-ff="l" aria-label="Ligne">${LN.map((x,l)=>`<option value="${l}"${p.l==l?' selected':''}>${x}</option>`).join('')}</select></td>
@@ -289,23 +294,23 @@ function renderPrep(){
  const t=T(),m=S.mode,pr=posOf(m),F=slots(pr).length,n=+S.np[m]||1,D=+S.Dm[m]||0,w=W();
  const pres=t.players.filter(p=>p.pres&&p.name.trim()),named=t.players.filter(p=>p.name.trim());
  const per=D>0?periods(D,n):[];const lens=[...new Set(per.map(p=>p.e-p.s))].join(' ou ');
- const field=pres.filter(p=>p.id!=S.gk).length,Tm=field>F?(F*D/field):D;
+ const kp=hasKeeper(m),field=pres.filter(p=>!kp||p.id!=S.gk).length,Tm=field>F?(F*D/field):D;
  const opt=(v,cur,x)=>`<option value="${esc(v)}"${String(v)==String(cur)?' selected':''}>${esc(x)}</option>`;
  $('#prep').innerHTML=`<div class="prepg">
  <div class="card"><h2>Le match${info('match')}</h2>
-  <div class="seg" role="group" aria-label="Type de match"><button data-mode="indoor" aria-pressed="${m=='indoor'}">Indoor · ${slots(posOf('indoor')).length+1} sur le terrain</button><button data-mode="outdoor" aria-pressed="${m=='outdoor'}">Outdoor · ${slots(posOf('outdoor')).length+1} sur le terrain</button></div>
+  <div class="seg" role="group" aria-label="Type de match"><button data-mode="indoor" aria-pressed="${m=='indoor'}">Indoor · ${onField('indoor')} sur le terrain</button><button data-mode="outdoor" aria-pressed="${m=='outdoor'}">Outdoor · ${onField('outdoor')} sur le terrain</button></div>
   <div class="form">
    <label class="f">Date du match<input type="date" id="fDate" value="${esc(S.date||today())}"></label>
    <label class="f">Adversaire<input type="text" id="fOpp" value="${esc(S.opp||'')}" placeholder="Nom de l’équipe"></label>
    <label class="f">Durée totale (min)<input type="number" id="fD" inputmode="numeric" min="8" max="120" value="${esc(S.Dm[m])}"></label>
    <label class="f">${n==2?'Mi-temps':'Quarts-temps / périodes'}<input type="number" id="fN" inputmode="numeric" min="1" max="6" value="${esc(S.np[m])}"></label>
-   <label class="f">${w.gk}<select id="fGK">${opt('',S.gk,'— choisir —')}${pres.map(p=>opt(p.id,S.gk,p.name)).join('')}</select></label>
+   ${kp?`<label class="f">${w.gk}<select id="fGK">${opt('',S.gk,'— choisir —')}${pres.map(p=>opt(p.id,S.gk,p.name)).join('')}</select></label>`:''}
    <label class="f">Écart min. entre deux changements<select id="fGap">${[1,2,3,4,5].map(v=>opt(v,S.gap,v+' min')).join('')}</select></label>
    <label class="f">Pas de changement dans les premières<select id="fFirst">${[1,2,3,4,5].map(v=>opt(v,S.first,v+' min')).join('')}</select></label>
    <label class="f">Pas de changement dans les dernières<select id="fLock">${[2,3,4,5].map(v=>opt(v,S.lock,v+' min')).join('')}</select></label>
    <label class="f">Rythme<select id="fRy">${opt(1,S.ry,'Peu de changements')}${opt(2,S.ry,'Normal')}${opt(3,S.ry,'Rotations courtes')}</select></label>
   </div>
-  <p class="note">${F} ${w.js} de champ + 1 ${w.gkm}. ${n} × ${esc(lens)} min. ${field>F?`${field} ${w.js} de champ ${w.prs} : environ <b>${Tm.toFixed(1).replace('.',',')} min</b> chacun${t.g=='m'?'':'e'}.`:field==F?'Aucun remplaçant : tout le monde joue tout le match.':''}</p>
+  <p class="note">${kp?`${F} ${w.js} de champ + 1 ${w.gkm}.`:`${F} ${w.js}, sans ${w.gkm}.`} ${n} × ${esc(lens)} min. ${field>F?`${field} ${w.js} de champ ${w.prs} : environ <b>${Tm.toFixed(1).replace('.',',')} min</b> chacun${t.g=='m'?'':'e'}.`:field==F?'Aucun remplaçant : tout le monde joue tout le match.':''}</p>
   <button class="btn pri" id="go">Calculer le plan</button>
   <p class="msg" id="msg" role="status"></p>
  </div>
@@ -356,6 +361,7 @@ $(box).addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');
  if(tr&&tr.dataset.fm&&t.dataset.ff=='n'){posOf(tr.dataset.fm)[+tr.dataset.pi].n=t.value;save()}
  if(t.dataset.brief){T().brief[t.dataset.brief]=t.value.slice(0,4000);T().sample=false;save()}});
 $(box).addEventListener('change',e=>{const t=e.target,tr=t.closest('tr'),team=T();
+ if(t.dataset.keeper){team.keeper[t.dataset.keeper]=t.checked;touchTeam();rer();return}
  if(t.dataset.pres){const p=byId(t.dataset.pres);if(p){p.pres=t.checked;if(!p.pres&&S.gk==p.id)S.gk=''}touchTeam();rer();return}
  if(tr&&tr.dataset.id&&t.dataset.f){const p=byId(tr.dataset.id),f=t.dataset.f;
   if(f=='lvl')p.lvl=+t.value;else if(f=='name')p.name=t.value;
@@ -390,7 +396,7 @@ function pitchHTML(P,m){
  const rows=rowsOf(P),tops=TOPS[rows.length];
  let h='<div class="pitch"><span class="arc t"></span><span class="arc b"></span>';
  rows.forEach((r,j)=>{h+=`<div class="prow" style="top:${tops[j]}%">`+r.map(k=>mag(P,f[k],P.slots[k])).join('')+'</div>'});
- h+=`<div class="prow" style="top:88%">${mag(P,P.gk,'gk')}</div></div>`;
+ h+=(P.gk?`<div class="prow" style="top:88%">${mag(P,P.gk,'gk')}</div>`:'')+'</div>';
  const bench=P.ids.filter(i=>!f.includes(i)&&(P.out[i]==null||m<P.out[i]));
  return h+`<div class="bench"><b>Banc</b> ${bench.length?bench.map(i=>`<span class="chip">${esc(nm(i))} <small>${played(i,m)}′ joué</small></span>`).join(''):'<span class="note">personne</span>'}</div>`;
 }
@@ -417,7 +423,7 @@ function rotHTML(P){
   for(let m=0;m<D;m++){const k=gk?-2:P.grid[i][m],pi=k>=0?pinfo(P,P.slots[k]):null,cl=k==-2?'lg':pi?'l'+pi.l:'';
    r+=`<div class="c ${cl}${st.has(m)?' ps':''}" title="${esc(nm(i))} · min ${m} · ${k==-2?W().gk:pi?esc(pi.n):'banc'}"></div>`}
   return r+`<div class="tot">${gk?D:played(i)}′</div>`};
- h+=row(P.gk,true);for(const i of P.ids)h+=row(i,false);
+ if(P.gk)h+=row(P.gk,true);for(const i of P.ids)h+=row(i,false);
  return h+'</div>';
 }
 function renderPlan(){
@@ -431,7 +437,7 @@ function renderPlan(){
  <div class="stats">
   <div class="stat"><div class="big">${mn==mx?mn:mn+'–'+mx}′</div><div>temps de jeu par ${w.j} de champ</div></div>
   <div class="stat"><div class="big">${nsw}</div><div>changements, dont ${nbr} aux pauses</div></div>
-  <div class="stat"><div class="big">${P.D}′</div><div>${esc(nm(P.gk))}, ${w.gkm} tout le match</div></div>
+  ${P.gk?`<div class="stat"><div class="big">${P.D}′</div><div>${esc(nm(P.gk))}, ${w.gkm} tout le match</div></div>`:`<div class="stat"><div class="big">${P.F}</div><div>${w.js} sur le terrain, sans ${w.gkm}</div></div>`}
  </div>
  <p class="note">${P.mode=='indoor'?'Indoor':'Outdoor'} · ${n} × ${[...new Set(P.per.map(p=>p.e-p.s))].join(' ou ')} min · ${act.length} ${w.js} de champ${P.opp?' · contre '+esc(P.opp):''}. ${mx-mn==0?'Temps de jeu identique pour tous.':mx-mn==1&&!exact?`Écart d’une minute au plus : ${tot} minutes de champ ne se partagent pas exactement entre ${act.length} ${w.js}.`:'<b class="bad">Écart de plus d’une minute : avec ces règles, l’égalité parfaite est très difficile. Essayez « Autre proposition », ou réduisez l’écart minimum entre deux changements.</b>'}${Object.keys(P.out).length?' Plan recalculé après une sortie.':''}</p>
  <p class="row"><button class="btn" id="again">Autre proposition</button> <button class="btn" id="cpt">Copier le plan (texte)</button> <span class="note" id="cpm"></span></p>
@@ -444,7 +450,7 @@ function renderPlan(){
  </div>
  <div class="card"><h3>Temps de jeu minute par minute${info('grid')}</h3>
   <div class="scroll">${rotHTML(P)}</div>
-  <p class="legend">${lines}<span><i class="dg"></i>${w.gk}</span><span><i class="dn"></i>Banc</span><span><i class="dl"></i>Pas de changement</span></p>
+  <p class="legend">${lines}${P.gk?`<span><i class="dg"></i>${w.gk}</span>`:''}<span><i class="dn"></i>Banc</span><span><i class="dl"></i>Pas de changement</span></p>
  </div>`;
  drawPm();
 }
@@ -459,7 +465,7 @@ $('#plan').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
 });
 function planText(P){
  const n=P.per.length,clean=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
- const out=[`Plan des changements · ${T().name} · ${P.mode=='indoor'?'Indoor':'Outdoor'} · ${P.D} min${P.opp?' · contre '+P.opp:''}`,`${W().gk} : ${nm(P.gk)}`];
+ const out=[`Plan des changements · ${T().name} · ${P.mode=='indoor'?'Indoor':'Outdoor'} · ${P.D} min${P.opp?' · contre '+P.opp:''}`,P.gk?`${W().gk} : ${nm(P.gk)}`:`Sans ${W().gkm}`];
  P.per.forEach((p,k)=>{out.push('',plab(n,k));for(const e of P.ev){
   if(e.ty=='start'&&k==0)out.push('Départ : '+clean(lineup(P,e.f)));
   else if(e.ty=='break'&&e.t==p.s)out.push('Pause : '+(e.sw.length?e.sw.map(w=>`${nm(w.i)} entre, ${nm(w.o)} sort`).join(' ; '):'pas de changement')+' — '+clean(lineup(P,e.f)));
@@ -527,7 +533,7 @@ $('#live').addEventListener('click',ev=>{const t=ev.target.closest('button');if(
  tick();
 });
 function injure(x,X){
- const P=PLAN;if(x==P.gk)return 'Le poste de '+W().gkm+' ne peut pas être remplacé ici.';
+ const P=PLAN;if(P.gk&&x==P.gk)return 'Le poste de '+W().gkm+' ne peut pas être remplacé ici.';
  const act=P.ids.filter(i=>P.out[i]==null&&i!==x),field=Array(P.F).fill(null),pl={},bs={};
  for(const i of P.ids){let n=0,lo=-1;for(let m=0;m<X;m++)if(P.grid[i][m]>=0){n++;lo=m}pl[i]=n;bs[i]=lo>=0?lo+1:0;const k=P.grid[i][X];if(k>=0)field[k]=i}
  const kx=field.indexOf(x);let inj=null;
@@ -545,7 +551,7 @@ function injure(x,X){
 
 /* ---------- score en direct ---------- */
 const sheet=()=>{if(!LIVE.sheet)LIVE.sheet={goals:[],them:0,pcFor:0,pcAg:0,comment:''};return LIVE.sheet};
-function scoreHTML(){if(!PLAN)return'';const s=sheet(),P=PLAN,pl=[...P.ids,P.gk],w=W();
+function scoreHTML(){if(!PLAN)return'';const s=sheet(),P=PLAN,pl=[...P.ids,P.gk].filter(Boolean),w=W();
  return `<div class="card score"><div class="sb"><div><span class="note">Orée</span><b class="sc">${s.goals.length}</b></div><span class="dash">–</span><div><span class="note">${esc(P.opp||'Adversaire')}</span><b class="sc">${s.them}</b></div></div>
  <p><button class="btn pri big" data-goal>But de l’Orée !</button></p>
  <div class="cnt"><span>But adverse</span><button class="btn sm" data-x="them-" aria-label="Retirer un but adverse">−</button><b>${s.them}</b><button class="btn sm" data-x="them+" aria-label="Ajouter un but adverse">+</button></div>
@@ -562,7 +568,7 @@ function scoreAct(t){const s=sheet();
 
 /* ---------- fichier de sauvegarde (export / import) ---------- */
 const slug=s=>String(s||'equipe').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'equipe';
-function fileData(t){return{app:'pimp-my-coach',v:1,version:APP_VERSION,schema:SCHEMA,savedAt:new Date().toISOString(),team:{id:t.id,name:t.name,g:t.g,fmt:t.fmt,players:t.players,brief:t.brief,upd:t.upd},matches:t.matches,del:t.del}}
+function fileData(t){return{app:'pimp-my-coach',v:1,version:APP_VERSION,schema:SCHEMA,savedAt:new Date().toISOString(),team:{id:t.id,name:t.name,g:t.g,fmt:t.fmt,players:t.players,brief:t.brief,keeper:t.keeper,upd:t.upd},matches:t.matches,del:t.del}}
 function cleanMatch(m){m=migrate(Object.assign({},m),MATCH_MIG);return{schema:SCHEMA,id:cid(m.id)||uid('m'),date:cdate(m.date),opp:cstr(m.opp,80),mode:m.mode=='outdoor'?'outdoor':'indoor',D:cint(m.D,0,300,0),periods:cint(m.periods,0,6,0),us:cint(m.us,0,99,0),them:cint(m.them,0,99,0),pcFor:cint(m.pcFor,0,99,0),pcAg:cint(m.pcAg,0,99,0),comment:cstr(m.comment,4000),
  goals:arr(m.goals).slice(0,60).filter(g=>g&&typeof g=='object').map(g=>({pid:cid(g.pid),name:cstr(g.name,60),type:g.type=='pc'?'pc':'jeu',tm:cint(g.tm,0,300,0)})),
  players:arr(m.players).slice(0,60).filter(p=>p&&cid(p.pid)).map(p=>({pid:cid(p.pid),name:cstr(p.name,60),min:cint(p.min,0,300,0),gk:!!p.gk})),savedAt:cstr(m.savedAt,40)}}
@@ -571,7 +577,7 @@ function mergeIn(t,d){
  if(num(d.schema)>SCHEMA)throw new Error('newer');
  if(d.team)migrate(d.team,TEAM_MIG);
  const dt=d.team||{};
- if(num(dt.upd)>num(t.upd)){t.name=cstr(dt.name||t.name,60);t.g=dt.g=='m'?'m':'f';t.fmt=cleanFmt(dt.fmt)||t.fmt;t.players=cleanPlayers(dt.players);if(dt.brief)t.brief=cleanBrief(dt.brief);t.upd=num(dt.upd)}
+ if(num(dt.upd)>num(t.upd)){t.name=cstr(dt.name||t.name,60);t.g=dt.g=='m'?'m':'f';t.fmt=cleanFmt(dt.fmt)||t.fmt;t.players=cleanPlayers(dt.players);if(dt.brief)t.brief=cleanBrief(dt.brief);if(dt.keeper)t.keeper=cleanKeeper(dt.keeper);t.upd=num(dt.upd)}
  const del=new Set([...t.del,...arr(d.del).map(String)]),map={},added=[];
  for(const m of t.matches)map[m.id]=m;
  for(const m of arr(d.matches)){if(!m||!m.id)continue;const c=cleanMatch(m),o=map[c.id];if(!o||c.savedAt>String(o.savedAt||'')){map[c.id]=c;added.push(c)}}
@@ -595,7 +601,7 @@ function exportFile(){const team=T(),b=new Blob([JSON.stringify(fileData(team),n
 const FBV='https://www.gstatic.com/firebasejs/10.14.1/';
 const SYNC={status:'init',user:null,err:'',pending:false,cache:false};let FB=null,unsubTeams=null,firstSnap=false;
 const mSubs={},lastPush={},pushT={};
-const syncFields=t=>({name:t.name,g:t.g,fmt:t.fmt,players:t.players,brief:t.brief,set:t.set,plan:t.plan||null,sheet:t.live.sheet||null,savedId:t.live.savedId||null,closed:!!t.live.closed});
+const syncFields=t=>({name:t.name,g:t.g,fmt:t.fmt,players:t.players,brief:t.brief,keeper:t.keeper,set:t.set,plan:t.plan||null,sheet:t.live.sheet||null,savedId:t.live.savedId||null,closed:!!t.live.closed});
 async function initSync(){
  const cfg=window.PMC_FIREBASE;
  if(!cfg||!cfg.apiKey||!cfg.projectId){SYNC.status='nocfg';renderSyncUI();return}
@@ -630,7 +636,7 @@ function applyRemote(id,d){
  const old=num(d.schema)<SCHEMA;d=migrate(JSON.parse(JSON.stringify(d)),TEAM_MIG);
  const before=JSON.stringify(syncFields(t));
  t.cloud=true;t.owner=cstr(d.owner,128);t.members=arr(d.members).slice(0,50).map(x=>cstr(x,128));
- t.name=cstr(d.name||t.name,60);t.g=d.g=='m'?'m':'f';t.fmt=cleanFmt(d.fmt)||t.fmt;t.players=cleanPlayers(d.players);t.brief=cleanBrief(d.brief);t.invite=cid(d.invite);
+ t.name=cstr(d.name||t.name,60);t.g=d.g=='m'?'m':'f';t.fmt=cleanFmt(d.fmt)||t.fmt;t.players=cleanPlayers(d.players);t.brief=cleanBrief(d.brief);t.keeper=cleanKeeper(d.keeper);t.invite=cid(d.invite);
  t.set=cleanSet(d.set);
  const np=cleanPlan(d.plan);
  if((np&&np.pid)!==(t.plan&&t.plan.pid))t.live=newLive();
@@ -646,7 +652,7 @@ async function uploadTeam(t){if(!FB||!SYNC.user)return;const{F,db}=FB,u=SYNC.use
  try{t.cloud=true;t.owner=u;t.members=[u];t.upd=Date.now();const f=syncFields(t);lastPush[t.id]=JSON.stringify(f);
   await F.setDoc(F.doc(db,'teams',t.id),Object.assign({},f,{owner:u,members:[u],upd:t.upd,schema:SCHEMA,appVersion:APP_VERSION}));
   for(const m of t.matches)await F.setDoc(F.doc(db,'teams',t.id,'matches',m.id),m);
-  subMatches(t.id)}catch(e){t.cloud=false;SYNC.err='Envoi impossible pour l’équipe '+t.name+'.';renderSyncUI()}}
+  subMatches(t.id);renderSyncUI()}catch(e){t.cloud=false;SYNC.err='Envoi impossible pour l’équipe '+t.name+'.';renderSyncUI()}}
 function schedPush(){if(!FB||!SYNC.user)return;const t=T();if(!t.cloud){if(firstSnap&&!t.sample&&!t.uploading){t.uploading=true;uploadTeam(t).finally(()=>{t.uploading=false})}return}clearTimeout(pushT[t.id]);pushT[t.id]=setTimeout(()=>pushTeam(t),900)}
 function pushTeam(t){if(!FB||!SYNC.user||!t.cloud||t.ro||!ST.teams.includes(t))return;const f=syncFields(t),j=JSON.stringify(f);if(j===lastPush[t.id])return;
  lastPush[t.id]=j;t.upd=Date.now();const{F,db}=FB;F.updateDoc(F.doc(db,'teams',t.id),Object.assign({},f,{upd:t.upd,schema:SCHEMA,appVersion:APP_VERSION})).catch(()=>{SYNC.err='Une modification n’a pas pu être synchronisée.';renderSyncUI()})}
@@ -663,8 +669,11 @@ function syncBadge(){const s=SYNC.status;
  if(s=='out')return '<button class="badge btnb" data-login>Non synchronisé · se connecter</button>';
  if(s=='err')return '<span class="badge off">Synchro indisponible</span>';
  if(s=='nocfg')return '<span class="badge off">Mode local</span>';return ''}
-function shareHTML(t){
- if(!(t.cloud&&SYNC.user))return `<p class="note">Partage : connectez-vous (bouton Login en haut à droite) pour partager cette équipe avec un autre coach.</p>`;
+function shareHTML(t){return `<div id="sharebox">${shareInner(t)}</div>`}
+function shareInner(t){
+ if(SYNC.status=='init')return `<p class="note">Partage : chargement du compte…</p>`;
+ if(!SYNC.user)return `<p class="note">Partage : connectez-vous (bouton Login en haut à droite) pour partager cette équipe avec un autre coach.</p>`;
+ if(!t.cloud)return `<p class="note">Partage : envoi de l’équipe vers votre compte en cours… Modifiez un élément de l’équipe si ce message reste affiché.</p>`;
  const n=arr(t.members).length,cnt=`<p class="note">${n} coach${n>1?'s':''} sur cette équipe.</p>`;
  if(t.owner!=SYNC.user.uid)return `<div class="share"><h4>Partager avec un autre coach</h4><p class="note">Seul le propriétaire de l’équipe peut inviter un coach.</p>${cnt}</div>`;
  return `<div class="share"><h4>Partager avec un autre coach</h4>
@@ -677,7 +686,7 @@ async function setInvite(t,make){const{F,db}=FB;const old=t.invite;
  if(make){const code=newCode();await F.setDoc(F.doc(db,'invites',code),{team:t.id,by:SYNC.user.uid,at:Date.now()});await F.updateDoc(F.doc(db,'teams',t.id),{invite:code});t.invite=code}
  else{await F.updateDoc(F.doc(db,'teams',t.id),{invite:''});t.invite=''}
  if(old)await F.deleteDoc(F.doc(db,'invites',old)).catch(()=>{});save()}
-function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();renderAcct();renderJoin()}
+function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();renderAcct();renderJoin();const sb=$('#sharebox');if(sb){const h=shareInner(T());if(sb.dataset.h!==h){sb.dataset.h=h;sb.innerHTML=h}}}
 function renderJoin(){const j=$('#join');if(!j)return;const show=SYNC.status=='on';if(j.dataset.on==String(show))return;j.dataset.on=String(show);
  j.innerHTML=show?`<details><summary>Rejoindre une équipe</summary><p class="row"><input type="text" id="jCode" placeholder="Code d’invitation reçu" aria-label="Code d’invitation" autocomplete="off" spellcheck="false"><button class="btn sm" id="jGo">Rejoindre</button></p><p class="msg" id="jMsg"></p></details>`:''}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -742,7 +751,7 @@ function goalDialog(){const P=PLAN,w=W(),m=Math.max(0,curMin()-1),on=new Set();f
  const field=P.ids.filter(i=>on.has(i)),bench=P.ids.filter(i=>!on.has(i)&&(P.out[i]==null||m<P.out[i]));
  GPICK=null;const btn=i=>`<button class="pick" data-pick="${esc(i)}" aria-pressed="false">${esc(pName(i))}</button>`;
  openModal('goal',`But de l’Orée · ${curMin()}′`,`<p>Qui a marqué ?</p>
- <h4>Sur le terrain</h4><div class="picks">${field.map(btn).join('')}${btn(P.gk)}</div>
+ <h4>Sur le terrain</h4><div class="picks">${field.map(btn).join('')}${P.gk?btn(P.gk):''}</div>
  ${bench.length?`<h4>Sur le banc</h4><div class="picks">${bench.map(btn).join('')}</div>`:''}
  <div class="picks"><button class="pick" data-pick="" aria-pressed="false">${w.un}</button></div>
  <p class="note" id="gSel">Choisissez ${T().g=='m'?'le buteur':'la buteuse'}, puis le type de but.</p>
@@ -758,7 +767,7 @@ const info=k=>`<button class="ib" data-info="${k}" aria-label="Information">i</b
 function infoText(k){const w=W(),j=w.js,gk=w.gkm;return({
  players:['Les '+j,`La liste fixe de l’équipe. Le niveau (1 = débute, 4 = très à l’aise) sert à équilibrer le terrain : le programme évite d’aligner en même temps tous les plus forts ou tous les débutants. Les 3 postes préférés, réglés séparément pour l’indoor et l’outdoor, servent à placer chacun au mieux.`],
  briefEdit:['Briefing',`Les consignes à donner avant le match, une par ligne. Écrivez un briefing pour l’indoor et un pour l’outdoor : celui qui correspond au type de match s’affiche dans l’onglet Plan.`],
- settings:['Réglages de l’équipe',`Le nom de l’équipe, filles ou garçons (pour les textes), et les postes sur le terrain en indoor et en outdoor. Le nombre de ${j} sur le terrain se calcule à partir des postes. Le propriétaire peut créer un code d’invitation, à révoquer dès que l’autre coach a rejoint l’équipe.`],
+ settings:['Réglages de l’équipe',`Le nom de l’équipe, filles ou garçons (pour les textes), avec ou sans ${gk} en indoor et en outdoor, et les postes sur le terrain. Le nombre de ${j} sur le terrain se calcule à partir des postes. Le propriétaire peut créer un code d’invitation, à révoquer dès que l’autre coach a rejoint l’équipe.`],
  match:['Le match',`Les réglages de ce match : type, durée, nombre de périodes et ${gk}. Le programme répartit le temps de jeu à égalité entre les ${j} de champ, sans changement dans les premières et dernières minutes de chaque période, avec un écart minimum entre deux changements. Le rythme règle le nombre de passages sur le banc.`],
  presence:[`${w.pr}s`,`Cochez les ${j} ${w.prs} à ce match. Seul${w.e}s les ${j} coché${w.e}s reçoivent du temps de jeu. Le nom, le niveau et les postes se modifient dans « Mes équipes ».`],
  brief:['Briefing',`Les consignes de l’équipe pour ce type de match, écrites dans « Mes équipes ». À lire aux ${j} avant le match.`],
@@ -817,10 +826,10 @@ const fmtD=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d||''));return m?
 function sheetBody(){const P=PLAN,s=sheet();
  return{date:P.date||today(),opp:(P.opp||'').trim(),mode:P.mode,D:P.D,periods:P.per.length,us:s.goals.length,them:num(s.them),pcFor:num(s.pcFor),pcAg:num(s.pcAg),
   comment:String(s.comment||''),goals:s.goals.map(g=>({pid:g.pid||'',name:pName(g.pid),type:g.type=='pc'?'pc':'jeu',tm:num(g.tm)})),
-  players:[{pid:P.gk,name:pName(P.gk),min:P.D,gk:true},...P.ids.map(i=>({pid:i,name:pName(i),min:played(i),gk:false}))],savedAt:new Date().toISOString()}}
+  players:[...(P.gk?[{pid:P.gk,name:pName(P.gk),min:P.D,gk:true}]:[]),...P.ids.map(i=>({pid:i,name:pName(i),min:played(i),gk:false}))],savedAt:new Date().toISOString()}}
 function sheetHTML(){const w=W();
  if(!PLAN||LIVE.closed)return `<div class="card"><h3>Feuille du match en cours${info('sheet')}</h3><p class="note">${PLAN?'Le dernier match est clôturé. ':''}Aucun match en cours : calculez un plan dans « Préparer » pour ouvrir une nouvelle feuille de match. Les matchs clôturés se rouvrent depuis la liste « Les matchs » ci-dessous.</p></div>`;
- const P=PLAN,s=sheet(),pl=[...P.ids,P.gk],o=(v,c,t)=>`<option value="${esc(v)}"${v==c?' selected':''}>${esc(t)}</option>`;
+ const P=PLAN,s=sheet(),pl=[...P.ids,P.gk].filter(Boolean),o=(v,c,t)=>`<option value="${esc(v)}"${v==c?' selected':''}>${esc(t)}</option>`;
  return `<div class="card"><h3>Feuille du match en cours${info('sheet')}</h3>
  <div class="form">
   <label class="f">Date<input type="date" id="sDate" value="${esc(P.date||today())}"></label>
