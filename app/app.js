@@ -652,7 +652,7 @@ async function uploadTeam(t){if(!FB||!SYNC.user)return;const{F,db}=FB,u=SYNC.use
  try{t.cloud=true;t.owner=u;t.members=[u];t.upd=Date.now();const f=syncFields(t);lastPush[t.id]=JSON.stringify(f);
   await F.setDoc(F.doc(db,'teams',t.id),Object.assign({},f,{owner:u,members:[u],upd:t.upd,schema:SCHEMA,appVersion:APP_VERSION}));
   for(const m of t.matches)await F.setDoc(F.doc(db,'teams',t.id,'matches',m.id),m);
-  subMatches(t.id)}catch(e){t.cloud=false;SYNC.err='Envoi impossible pour l’équipe '+t.name+'.';renderSyncUI()}}
+  subMatches(t.id);renderSyncUI()}catch(e){t.cloud=false;SYNC.err='Envoi impossible pour l’équipe '+t.name+'.';renderSyncUI()}}
 function schedPush(){if(!FB||!SYNC.user)return;const t=T();if(!t.cloud){if(firstSnap&&!t.sample&&!t.uploading){t.uploading=true;uploadTeam(t).finally(()=>{t.uploading=false})}return}clearTimeout(pushT[t.id]);pushT[t.id]=setTimeout(()=>pushTeam(t),900)}
 function pushTeam(t){if(!FB||!SYNC.user||!t.cloud||t.ro||!ST.teams.includes(t))return;const f=syncFields(t),j=JSON.stringify(f);if(j===lastPush[t.id])return;
  lastPush[t.id]=j;t.upd=Date.now();const{F,db}=FB;F.updateDoc(F.doc(db,'teams',t.id),Object.assign({},f,{upd:t.upd,schema:SCHEMA,appVersion:APP_VERSION})).catch(()=>{SYNC.err='Une modification n’a pas pu être synchronisée.';renderSyncUI()})}
@@ -669,8 +669,11 @@ function syncBadge(){const s=SYNC.status;
  if(s=='out')return '<button class="badge btnb" data-login>Non synchronisé · se connecter</button>';
  if(s=='err')return '<span class="badge off">Synchro indisponible</span>';
  if(s=='nocfg')return '<span class="badge off">Mode local</span>';return ''}
-function shareHTML(t){
- if(!(t.cloud&&SYNC.user))return `<p class="note">Partage : connectez-vous (bouton Login en haut à droite) pour partager cette équipe avec un autre coach.</p>`;
+function shareHTML(t){return `<div id="sharebox">${shareInner(t)}</div>`}
+function shareInner(t){
+ if(SYNC.status=='init')return `<p class="note">Partage : chargement du compte…</p>`;
+ if(!SYNC.user)return `<p class="note">Partage : connectez-vous (bouton Login en haut à droite) pour partager cette équipe avec un autre coach.</p>`;
+ if(!t.cloud)return `<p class="note">Partage : envoi de l’équipe vers votre compte en cours… Modifiez un élément de l’équipe si ce message reste affiché.</p>`;
  const n=arr(t.members).length,cnt=`<p class="note">${n} coach${n>1?'s':''} sur cette équipe.</p>`;
  if(t.owner!=SYNC.user.uid)return `<div class="share"><h4>Partager avec un autre coach</h4><p class="note">Seul le propriétaire de l’équipe peut inviter un coach.</p>${cnt}</div>`;
  return `<div class="share"><h4>Partager avec un autre coach</h4>
@@ -683,7 +686,7 @@ async function setInvite(t,make){const{F,db}=FB;const old=t.invite;
  if(make){const code=newCode();await F.setDoc(F.doc(db,'invites',code),{team:t.id,by:SYNC.user.uid,at:Date.now()});await F.updateDoc(F.doc(db,'teams',t.id),{invite:code});t.invite=code}
  else{await F.updateDoc(F.doc(db,'teams',t.id),{invite:''});t.invite=''}
  if(old)await F.deleteDoc(F.doc(db,'invites',old)).catch(()=>{});save()}
-function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();renderAcct();renderJoin()}
+function renderSyncUI(){const b=$('#syncb');if(b)b.innerHTML=syncBadge();renderAcct();renderJoin();const sb=$('#sharebox');if(sb){const h=shareInner(T());if(sb.dataset.h!==h){sb.dataset.h=h;sb.innerHTML=h}}}
 function renderJoin(){const j=$('#join');if(!j)return;const show=SYNC.status=='on';if(j.dataset.on==String(show))return;j.dataset.on=String(show);
  j.innerHTML=show?`<details><summary>Rejoindre une équipe</summary><p class="row"><input type="text" id="jCode" placeholder="Code d’invitation reçu" aria-label="Code d’invitation" autocomplete="off" spellcheck="false"><button class="btn sm" id="jGo">Rejoindre</button></p><p class="msg" id="jMsg"></p></details>`:''}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
