@@ -722,7 +722,7 @@ const curTheme=()=>(PROFILE&&PROFILE.theme)||ST.pref.theme||'blue';
 const ourName=()=>curClub()||'notre équipe';
 function applyTheme(){const th=THEMES[curTheme()]?curTheme():'blue',c=curClub();
  document.documentElement.dataset.club=th;const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=THEMES[th].c;
- const isOree=/^(royal\s+)?or[ée]e$/i.test(c);$('#logo').hidden=!isOree;const cb=$('#clubb');cb.hidden=isOree||!c;cb.textContent=c;
+ const isOree=/^(royal\s+)?or[ée]e$/i.test(c);document.documentElement.dataset.oree=isOree?'1':'0';$('#logo').hidden=!isOree;const cb=$('#clubb');cb.hidden=isOree||!c;cb.textContent=c;
  $('#tag').textContent=c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!';$('#footclub').textContent=(c||'Hockey')+' · hockey'}
 const clubSelect=(id,cur)=>{const inList=CLUBS.includes(cur);return `<label class="f">Club<select id="${id}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
  <label class="f" id="${id}OtherW"${cur&&!inList?'':' hidden'}>Nom du club<input type="text" id="${id}Other" maxlength="60" value="${cur&&!inList?esc(cur):''}"></label>`};
@@ -780,7 +780,9 @@ function loginDialog(mode){if(!FB)return;const sign=mode=='new';
 function profileDialog(first){const p=PROFILE||{};openModal('prof',first?'Complétez votre profil':'Mon profil',`<form class="mform">
  <label class="f">Nom ou surnom<input type="text" id="prName" maxlength="40" value="${esc(p.name||'')}"></label>${clubSelect('prClub',p.club||ST.pref.club)}${themePick('prTh',p.theme||ST.pref.theme)}</form>
  <p class="row"><button class="btn pri" id="prSave">Enregistrer</button></p><p class="msg" id="prMsg" role="status"></p>
- <p class="note">Identifiant technique du compte : <code class="code">${esc(SYNC.user?SYNC.user.uid:'')}</code></p>`)}
+ <div class="share"><h4>Accès gestionnaire</h4><p class="note">Projet Firebase : <b>${esc((window.PMC_FIREBASE||{}).projectId||'?')}</b></p>
+ <p class="note">Identifiant technique du compte : <code class="code">${esc(SYNC.user?SYNC.user.uid:'')}</code> <button class="btn sm" id="prCopy">Copier</button></p>
+ <p class="note" id="prAdm">${ADMIN?'Accès gestionnaire : <b>reconnu</b>.':'Accès gestionnaire : non reconnu'+(ADMIN_WHY?' ('+esc(ADMIN_WHY)+')':'')+'.'}</p><p><button class="btn sm" id="prChk">Vérifier à nouveau</button></p></div>`)}
 function pwDialog(){openModal('pw','Changer le mot de passe',`<form class="mform"><label class="f">Mot de passe actuel<input type="password" id="pCur" autocomplete="current-password"></label><label class="f">Nouveau mot de passe<input type="password" id="pNew" autocomplete="new-password" minlength="10"></label><label class="f">Confirmer le nouveau mot de passe<input type="password" id="pNew2" autocomplete="new-password" minlength="10"></label></form>
  <p class="row"><button class="btn pri" id="pGo">Enregistrer</button></p><p class="msg" id="pMsg" role="status"></p>`)}
 function deleteDialog(){const u=SYNC.user,own=ST.teams.filter(t=>t.cloud&&t.owner==u.uid),joined=ST.teams.filter(t=>t.cloud&&t.owner!=u.uid);
@@ -805,7 +807,12 @@ async function loadProfile(){const{F,db}=FB,u=SYNC.user;if(!u)return;
  try{const s=await F.getDoc(F.doc(db,'users',u.uid));PROFILE=s.exists()?cleanProfile(s.data()):PROFILE}catch(e){}
  if(PROFILE){ST.pref.club=PROFILE.club;ST.pref.theme=PROFILE.theme;save()}
  applyTheme();renderAcct();if(!PROFILE&&SYNC.user&&MODAL!='login')profileDialog(true);
- try{const a=await F.getDoc(F.doc(db,'config','admin'));ADMIN=a.exists()&&arr((a.data()||{}).uids).includes(u.uid)}catch(e){ADMIN=false}
+ await checkAdmin()
+ $('#navAdmin').hidden=!ADMIN;if(!ADMIN&&TAB=='admin')setTab('teams')}
+let ADMIN_WHY='';
+async function checkAdmin(){const{F,db}=FB,u=SYNC.user;ADMIN=false;ADMIN_WHY='';if(!u)return;
+ try{const a=await F.getDoc(F.doc(db,'config','admin'));if(!a.exists())ADMIN_WHY='le document config/admin est introuvable dans ce projet';else{const ids=arr((a.data()||{}).uids).map(x=>String(x).trim());ADMIN=ids.includes(u.uid);if(!ADMIN)ADMIN_WHY='votre identifiant n’est pas dans le champ uids'}}
+ catch(e){ADMIN_WHY='accès refusé : votre identifiant n’est pas dans config/admin de ce projet, ou les nouvelles règles ne sont pas publiées'}
  $('#navAdmin').hidden=!ADMIN;if(!ADMIN&&TAB=='admin')setTab('teams')}
 function onUser(u){stopSubs();PROFILE=null;ADMIN=false;$('#navAdmin').hidden=true;
  if(u&&u.isAnonymous){SYNC.anon=u;SYNC.user=null;SYNC.status='out'}
@@ -831,6 +838,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(b.id=='mPw'){menu.hidden=true;pwDialog();return}
  if(b.id=='mProf'){menu.hidden=true;profileDialog(false);return}
  if(b.id=='mDel'){menu.hidden=true;deleteDialog();return}
+ if(b.id=='prCopy'){try{await navigator.clipboard.writeText(SYNC.user.uid);b.textContent='Copié'}catch(err){b.textContent='Copie refusée'}return}
+ if(b.id=='prChk'){b.disabled=true;await checkAdmin();$('#prAdm').innerHTML=ADMIN?'Accès gestionnaire : <b>reconnu</b>. L’onglet Admin est disponible.':'Accès gestionnaire : non reconnu'+(ADMIN_WHY?' ('+esc(ADMIN_WHY)+')':'')+'.';b.disabled=false;return}
  if(b.id=='prSave'){const name=($('#prName').value||'').trim(),club=readClub('prClub'),theme=readTheme('prTh'),m=$('#prMsg');
   if(!name){m.textContent='Indiquez un nom ou un surnom.';return}
   try{const u=SYNC.user;await F.setDoc(F.doc(db,'users',u.uid),{name,club,theme,email:u.email||'',updated:Date.now()},{merge:true});PROFILE={name,club,theme,email:u.email||''};ST.pref.club=club;ST.pref.theme=theme;save();applyTheme();renderAcct();closeModal()}
@@ -944,7 +953,7 @@ function infoText(k){const w=W(),j=w.js,gk=w.gkm;return({
  sheet:['Feuille du match en cours',`Le score, les PC, les buts et vos commentaires pour le match en cours. « Enregistrer » garde la feuille ouverte ; « Clôturer le match » la range dans l’historique, où elle reste modifiable.`],
  file:['Sauvegarde dans un fichier',`Exporte l’équipe (${j}, postes, briefing) et tous ses matchs dans un fichier, par exemple pour OneDrive. Importer recharge ce fichier, ou ajoute une équipe reçue d’un autre coach.`],
  season:['La saison',`Le bilan des matchs enregistrés : victoires, nuls, défaites, buts et penalty-corners (PC). Le pourcentage indique la part des PC obtenus transformés en but. Le filtre limite les chiffres à l’indoor ou à l’outdoor.`],
- scorers:[w.bu,`Le nombre de buts de chaque ${w.j} sur la saison, avec le détail : buts sur penalty-corner (PC) et buts en jeu.`],
+ scorers:[w.bu,`Le nombre de buts de chaque ${w.j} sur la saison, avec le détail : buts sur penalty-corner (PC) et buts en jeu. « Buts / match » divise les buts par le nombre de matchs joués sur le terrain : les matchs où ${w.le} ${w.j} était ${gk} ne comptent pas.`],
  minutes:['Temps de jeu cumulé',`Temps de jeu des ${j} de champ (hors ${gk}), additionné sur tous les matchs. Est indiqué ensuite le nombre de matchs joués et le nombre de fois où ${w.le} ${w.j} a été ${gk}.`],
  opp:['Par adversaire',`Les résultats contre chaque équipe : J = matchs joués, V = victoires, N = nuls, D = défaites, puis buts marqués et encaissés.`],
  matches:['Les matchs',`Tous les matchs clôturés ou enregistrés, du plus récent au plus ancien. « Ouvrir » permet de relire et de modifier la feuille de match, ou de la supprimer.`]
@@ -1018,10 +1027,12 @@ function stats(ms){
  const nameOf=(pid,fb)=>byId(pid)?.name||fb||'?';
  for(const m of ms){const us=num(m.us),th=num(m.them),r=us>th?'v':us==th?'nul':'d';
   b.n++;b[r]++;b.bp+=us;b.bc+=th;b.pcf+=num(m.pcFor);b.pca+=num(m.pcAg);
+  const gkIn=new Set(arr(m.players).filter(p=>p.gk).map(p=>String(p.pid)));
   for(const g of arr(m.goals)){const pc=g.type=='pc';if(pc)b.pcg++;const k=g.pid?String(g.pid):'?';
-   const x=sc[k]||(sc[k]={name:k=='?'?w.un:nameOf(k,g.name),n:0,pc:0,jeu:0});x.n++;pc?x.pc++:x.jeu++}
+   const x=sc[k]||(sc[k]={name:k=='?'?w.un:nameOf(k,g.name),n:0,pc:0,jeu:0,fg:0});x.n++;pc?x.pc++:x.jeu++;if(!gkIn.has(k))x.fg++}
   for(const p of arr(m.players)){const k=String(p.pid),x=tp[k]||(tp[k]={name:nameOf(k,p.name),m:0,min:0,gk:0});x.m++;if(p.gk)x.gk++;else x.min+=num(p.min)}
   const on=String(m.opp||'').trim()||'Sans nom',ok=on.toLowerCase(),x=op[ok]||(op[ok]={name:on,n:0,v:0,nul:0,d:0,bp:0,bc:0});x.n++;x[r]++;x.bp+=us;x.bc+=th}
+ for(const k in sc){const x=tp[k];sc[k].fm=x?x.m-x.gk:0;sc[k].rate=sc[k].fm?sc[k].fg/sc[k].fm:null}
  return{b,sc:Object.values(sc).sort((a,c)=>c.n-a.n||a.name.localeCompare(c.name)),tp:Object.values(tp).sort((a,c)=>c.min-a.min||a.name.localeCompare(c.name)),op:Object.values(op).sort((a,c)=>c.n-a.n||a.name.localeCompare(c.name))};
 }
 function renderSeason(){
@@ -1038,7 +1049,7 @@ function renderSeason(){
  </div>`:'<p class="note">Aucun match enregistré pour l’instant. Les matchs apparaissent ici après « Enregistrer la feuille de match ».</p>'}
  </div>
  ${ms.length?`<div class="grid2">
-  <div class="card"><h3>${w.bu}${info('scorers')}</h3>${st.sc.length?`<table><thead><tr><th>Nom</th><th class="r">Buts</th><th class="r">Sur PC</th><th class="r">En jeu</th></tr></thead><tbody>${st.sc.map(x=>`<tr><td>${esc(x.name)}</td><td class="r"><b>${x.n}</b></td><td class="r">${x.pc}</td><td class="r">${x.jeu}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Pas encore de but.</p>'}</div>
+  <div class="card"><h3>${w.bu}${info('scorers')}</h3>${st.sc.length?`<div class="scroll"><table><thead><tr><th>Nom</th><th class="r">Buts</th><th class="r">Sur PC</th><th class="r">En jeu</th><th class="r">Matchs joués</th><th class="r">Buts / match</th></tr></thead><tbody>${st.sc.map(x=>`<tr><td>${esc(x.name)}</td><td class="r"><b>${x.n}</b></td><td class="r">${x.pc}</td><td class="r">${x.jeu}</td><td class="r">${x.rate==null?'—':x.fm}</td><td class="r">${x.rate==null?'—':x.rate.toFixed(2).replace('.',',')}</td></tr>`).join('')}</tbody></table></div><p class="note">Buts / match : buts marqués divisés par les matchs joués sur le terrain. Les matchs où ${w.le} ${w.j} était ${w.gkm} ne comptent pas.</p>`:'<p class="note">Pas encore de but.</p>'}</div>
   <div class="card"><h3>Temps de jeu cumulé${info('minutes')}</h3><div class="bars">${st.tp.map(x=>`<div class="bar"><span class="bn">${esc(x.name)}</span><span class="bt"><i style="width:${(100*x.min/maxMin).toFixed(1)}%"></i></span><span class="bv">${x.min}′ · ${x.m} m.${x.gk?` · ${x.gk}× ${w.gkm}`:''}</span></div>`).join('')}</div></div>
  </div>
  <div class="card"><h3>Par adversaire${info('opp')}</h3><div class="scroll"><table><thead><tr><th>Équipe</th><th class="r">J</th><th class="r">V</th><th class="r">N</th><th class="r">D</th><th class="r">Buts</th></tr></thead><tbody>${st.op.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${x.n}</td><td class="r">${x.v}</td><td class="r">${x.nul}</td><td class="r">${x.d}</td><td class="r nw">${x.bp}–${x.bc}</td></tr>`).join('')}</tbody></table></div></div>

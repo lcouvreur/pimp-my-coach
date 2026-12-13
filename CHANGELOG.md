@@ -5,6 +5,11 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 2.0.1
+- Buteuses : colonnes « Matchs joués » et « Buts / match » (matchs joués sur le terrain uniquement ; un match joué comme gardien ne compte pas).
+- Titre « Pimp-my-coach » en blanc pour les clubs autres que l’Orée.
+- Mon profil : bloc « Accès gestionnaire » avec le projet Firebase utilisé, l’identifiant à copier, le diagnostic et un bouton « Vérifier à nouveau ».
+
 ## 2.0.0 — ouverture à tous les clubs
 - Inscription : nom ou surnom, club (liste des clubs belges ou « Autre ») et couleur dominante (bleu Orée, vert La Rasante, rouge White Star, jaune Ombrage, noir Racing). Le nom ou surnom remplace l’e-mail en haut de l’écran.
 - Sur téléphone, le compte s’affiche au-dessus du titre.

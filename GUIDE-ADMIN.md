@@ -10,11 +10,11 @@ Authentication › Mode de connexion › **Ajouter un fournisseur** › **Anonym
 Sans cela, les statistiques des utilisateurs non inscrits et l'envoi de messages sans compte ne fonctionnent pas.
 
 ## 3. Vous déclarer gestionnaire (page Admin)
-1. Dans l'application, connectez-vous, ouvrez le menu du compte › **Mon profil**, et copiez l'**identifiant technique** affiché en bas.
+1. Dans l'application **de l'environnement concerné** (site de test pour le projet de test, production pour le projet de production), connectez-vous, ouvrez le menu du compte › **Mon profil**, et copiez l'**identifiant technique** (bouton Copier). L'identifiant est différent dans chaque projet.
 2. Firebase › Firestore Database › Données › **Commencer une collection** › identifiant de la collection : `config`.
 3. Identifiant du document : `admin`.
 4. Ajoutez un champ `uids`, type **array** (tableau), avec une valeur de type **string** : collez votre identifiant technique. Enregistrer.
-5. Rechargez l'application : l'onglet **Admin** apparaît.
+5. Dans l'application : Mon profil › **Vérifier à nouveau**. L'onglet **Admin** apparaît ; sinon, le message indique la cause.
 
 Le document `config/admin` ne peut pas être modifié depuis l'application : seul un accès à la console Firebase permet d'ajouter un gestionnaire.
 
