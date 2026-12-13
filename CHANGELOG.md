@@ -5,6 +5,17 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 2.0.0 — ouverture à tous les clubs
+- Inscription : nom ou surnom, club (liste des clubs belges ou « Autre ») et couleur dominante (bleu Orée, vert La Rasante, rouge White Star, jaune Ombrage, noir Racing). Le nom ou surnom remplace l’e-mail en haut de l’écran.
+- Sur téléphone, le compte s’affiche au-dessus du titre.
+- Menu du compte : « Mon profil », « Contacter le gestionnaire » et « Supprimer mon compte » (mot de passe + saisie de SUPPRIMER).
+- Onglet Plan : bouton « Effacer la préparation » avec confirmation.
+- Première ouverture : choix du club et de la couleur, et accord pour les statistiques anonymes (modifiable dans « Confidentialité », en bas de page).
+- Statistiques d’usage : identifiant anonyme avec accord, converti en compte lors de l’inscription.
+- Page Contact (bas de page) : signaler un bug ou demander une amélioration.
+- Page Admin, visible seulement par le gestionnaire : utilisateurs, coordonnées des inscrits, utilisation, messages.
+- Règles Firebase mises à jour (profils, statistiques, messages, admin) : à coller dans les deux projets.
+
 ## 1.6.1
 - Correction : la zone « Partager avec un autre coach » se met à jour dès la connexion au compte (le bouton de création de code n’apparaissait pas toujours).
 
