@@ -5,6 +5,12 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 2.1.0
+- Nouvel onglet « Ressources » (après Saison), avec un sélecteur Indoor / Outdoor.
+- Tableau noir en plein écran : postes de l’équipe, gardien, balle et adversaires à déplacer au doigt ou à la souris ; dessin de flèches ; « Remettre en place ». Terrain vertical sur téléphone, horizontal sur grand écran.
+- Liens : règles de la fédération (indoor ARBH, règlement sportif LFH 2025-2026 en outdoor), vidéos indoor (règles et positionnement), document Start 2 Coach de la LFH.
+- Mon profil : retrait du bloc « Accès gestionnaire ».
+
 ## 2.0.1
 - Buteuses : colonnes « Matchs joués » et « Buts / match » (matchs joués sur le terrain uniquement ; un match joué comme gardien ne compte pas).
 - Titre « Pimp-my-coach » en blanc pour les clubs autres que l’Orée.
