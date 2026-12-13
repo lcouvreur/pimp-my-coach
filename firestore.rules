@@ -1,10 +1,18 @@
 rules_version = '2';
-// Règles d'accès Pimp-my-coach (version 1.5.0)
+// Règles d'accès Pimp-my-coach (version 2.0.0)
 // À coller dans Firebase › Firestore Database › Règles, dans CHAQUE projet (test et production).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function teamDoc(tid) { return get(/databases/$(database)/documents/teams/$(tid)); }
+    // Gestionnaire de l'application : son identifiant est dans le document config/admin (champ uids),
+    // créé à la main dans la console Firebase.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/config/admin)
+        && request.auth.uid in get(/databases/$(database)/documents/config/admin).data.uids;
+    }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
 
     match /teams/{tid} {
       function isMember() { return signedIn() && request.auth.uid in resource.data.members; }
@@ -46,6 +54,46 @@ service cloud.firestore {
         // Seul le propriétaire supprime un match
         allow delete: if signedIn() && teamDoc(tid).data.owner == request.auth.uid;
       }
+    }
+
+    // Configuration : lisible par le gestionnaire, jamais modifiable depuis l'application
+    match /config/{doc} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Profils des comptes inscrits (nom ou surnom, club, couleur, e-mail)
+    match /users/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['name', 'club', 'theme', 'email', 'created', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.get('club', '').size() <= 60
+        && request.resource.data.get('email', '').size() <= 120;
+      allow delete: if own(uid);
+    }
+
+    // Compteurs d'utilisation (comptes inscrits, et identifiants anonymes avec accord)
+    match /usage/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['lastSeen', 'firstSeen', 'version', 'env', 'registered', 'device',
+             'teams', 'teamsIndoor', 'teamsOutdoor', 'opens', 'preps_indoor', 'preps_outdoor',
+             'matches_indoor', 'matches_outdoor', 'anonIds'])
+        && request.resource.data.get('anonIds', []).size() <= 20;
+      allow delete: if own(uid);
+    }
+
+    // Messages de la page Contact : chacun peut écrire, seul le gestionnaire lit
+    match /messages/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'club', 'type', 'text', 'version', 'device', 'at', 'status'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+        && request.resource.data.get('email', '').size() <= 120;
+      allow read, update, delete: if isAdmin();
     }
 
     // Codes d'invitation : lisibles seulement par qui connaît le code, jamais listés
