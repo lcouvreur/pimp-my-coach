@@ -929,7 +929,7 @@ function closeBoard(){const ov=$('#board');ov.hidden=true;ov.innerHTML='';BD=nul
 const toScr=p=>BD.hz?{x:1-p.y,y:p.x}:{x:p.x,y:p.y};
 const fromScr=s=>BD.hz?{x:s.y,y:1-s.x}:{x:s.x,y:s.y};
 function sizeBoard(){if(!BD)return;const w=$('.bwrap'),pb=$('#pitchb');if(!w||!pb)return;const W_=w.clientWidth-16,H_=w.clientHeight-16,hz=W_>H_*1.15;
- if(BD.hz!==hz||!pb.firstChild){BD.hz=hz;pb.innerHTML=pitchSVG(BD.m,hz)+'<canvas id="bcv"></canvas><div id="btok"></div>';pb.classList.toggle('drawing',BD.mode=='draw');drawTokens()}
+ if(BD.hz!==hz||!pb.firstChild){BD.hz=hz;$('#board').classList.toggle('hz',hz);pb.innerHTML=pitchSVG(BD.m,hz)+'<canvas id="bcv"></canvas><div id="btok"></div>';pb.classList.toggle('drawing',BD.mode=='draw');drawTokens()}
  const r=hz?160/100:100/160;
  let h=H_,wd=h*r;if(wd>W_){wd=W_;h=wd/r}pb.style.width=wd+'px';pb.style.height=h+'px';
  const cv=$('#bcv'),dpr=window.devicePixelRatio||1;cv.width=Math.round(wd*dpr);cv.height=Math.round(h*dpr);redrawStrokes()}
@@ -937,7 +937,7 @@ function drawTokens(){const st=BD.st,tok=(p,cls,i,grp)=>{const s=toScr(p);return
  $('#btok').innerHTML=st.us.map((p,i)=>tok(p,'us'+(p.lab=='G'?' gk':''),i,'us')).join('')+(st.showThem?st.them.map((p,i)=>tok(p,'them',i,'them')).join(''):'')+
   (b=>`<div class="tok ball" role="button" tabindex="0" aria-label="Balle" data-g="ball" data-i="0" style="left:${b.x*100}%;top:${b.y*100}%"></div>`)(toScr(st.ball))}
 function redrawStrokes(){const cv=$('#bcv');if(!cv)return;const c=cv.getContext('2d'),W_=cv.width,H_=cv.height;c.clearRect(0,0,W_,H_);
- c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(255,236,140,.95)';c.fillStyle='rgba(255,236,140,.95)';c.lineWidth=Math.max(3,W_/110);
+ c.lineCap='round';c.lineJoin='round';c.strokeStyle='#ffcf33';c.fillStyle='#ffcf33';c.lineWidth=Math.max(3,W_/110);
  for(const s0 of BD.st.strokes){if(s0.length<2)continue;const s=s0.map(toScr);c.beginPath();c.moveTo(s[0].x*W_,s[0].y*H_);for(const p of s)c.lineTo(p.x*W_,p.y*H_);c.stroke();
   const a=s[s.length-1];let b=s[Math.max(0,s.length-6)];const ang=Math.atan2((a.y-b.y)*H_,(a.x-b.x)*W_),L=c.lineWidth*4;
   if(Math.hypot((a.x-b.x)*W_,(a.y-b.y)*H_)>2){c.beginPath();c.moveTo(a.x*W_,a.y*H_);c.lineTo(a.x*W_-L*Math.cos(ang-.45),a.y*H_-L*Math.sin(ang-.45));c.lineTo(a.x*W_-L*Math.cos(ang+.45),a.y*H_-L*Math.sin(ang+.45));c.closePath();c.fill()}}}
