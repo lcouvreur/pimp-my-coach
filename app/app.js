@@ -159,7 +159,7 @@ function runPlan(c,seed,ms){ms=ms||6000;
   if(best.mx-best.mn<=(tot%c.P?1:0))break}
  return best;
 }
-//module.exports={periods,mkCfg,runPlan,sim,search,repair};
+if(typeof module!='undefined')module.exports={periods,mkCfg,runPlan,sim,search,repair};
 
 /* ---------- version et environnement (remplis au déploiement) ---------- */
 const metaV=n=>(document.querySelector(`meta[name="${n}"]`)||{}).content||'';
@@ -933,7 +933,9 @@ function sizeBoard(){if(!BD)return;const w=$('.bwrap'),pb=$('#pitchb');if(!w||!p
  const r=hz?160/100:100/160;
  let h=H_,wd=h*r;if(wd>W_){wd=W_;h=wd/r}pb.style.width=wd+'px';pb.style.height=h+'px';
  const cv=$('#bcv'),dpr=window.devicePixelRatio||1;cv.width=Math.round(wd*dpr);cv.height=Math.round(h*dpr);redrawStrokes()}
-function drawTokens(){const st=BD.st,tok=(p,cls,i,grp)=>{const s=toScr(p);return `<div class="tok ${cls}" role="button" tabindex="0" aria-label="${esc(p.full||'Pion')}" data-g="${grp}" data-i="${i}" style="left:${s.x*100}%;top:${s.y*100}%">${esc(p.lab)}</div>`};
+const TKI={ele:'<circle cx="5" cy="9.5" r="4.6"/><circle cx="19" cy="9.5" r="4.6"/><ellipse cx="12" cy="10" rx="5.6" ry="6.2"/><path d="M12 13.5v4.8q0 2.6 2.8 2.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="9.7" cy="9" r="1" fill="var(--tkb)"/><circle cx="14.3" cy="9" r="1" fill="var(--tkb)"/>',lion:'<circle cx="12.0" cy="4.4" r="3.3"/><circle cx="16.3" cy="5.7" r="3.3"/><circle cx="19.3" cy="9.1" r="3.3"/><circle cx="19.9" cy="13.5" r="3.3"/><circle cx="18.0" cy="17.6" r="3.3"/><circle cx="14.3" cy="20.1" r="3.3"/><circle cx="9.7" cy="20.1" r="3.3"/><circle cx="6.0" cy="17.6" r="3.3"/><circle cx="4.1" cy="13.5" r="3.3"/><circle cx="4.7" cy="9.1" r="3.3"/><circle cx="7.7" cy="5.7" r="3.3"/><circle cx="12" cy="12.4" r="8.4"/><circle cx="12" cy="12.8" r="6.2" fill="var(--tkb)"/><circle cx="9.7" cy="11.4" r="1.1"/><circle cx="14.3" cy="11.4" r="1.1"/><path d="M10.5 14h3L12 15.8z"/><path d="M12 15.8v1.2M10.3 17.4q1.7 1.1 3.4 0" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>',star:'<path d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6.1 3.5 1.5-6.8-5.2-4.6 6.9-.7z"/>',gk:'<path d="M3.8 12.6C3.8 7 7.4 3 12 3s8.2 4 8.2 9.6V13H3.8z"/><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5.6 13v3.6c0 3.3 2.9 5.4 6.4 5.9 3.5-.5 6.4-2.6 6.4-5.9V13"/><path d="M9 13v8.6M12 13v9.4M15 13v8.6M5.8 17.2h12.4"/></g>'};
+function tkIcon(p){const n=String(p.full||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=p.lab=='G'?'gk':/elephant/.test(n)?'ele':/lion/.test(n)?'lion':/etoile/.test(n)?'star':'';return k?`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TKI[k]}</svg>`:''}
+function drawTokens(){const st=BD.st,tok=(p,cls,i,grp)=>{const s=toScr(p);return `<div class="tok ${cls}" role="button" tabindex="0" aria-label="${esc(p.full||'Pion')}" data-g="${grp}" data-i="${i}" style="left:${s.x*100}%;top:${s.y*100}%">${(grp=='us'&&tkIcon(p))||esc(p.lab)}</div>`};
  $('#btok').innerHTML=st.us.map((p,i)=>tok(p,'us'+(p.lab=='G'?' gk':''),i,'us')).join('')+(st.showThem?st.them.map((p,i)=>tok(p,'them',i,'them')).join(''):'')+
   (b=>`<div class="tok ball" role="button" tabindex="0" aria-label="Balle" data-g="ball" data-i="0" style="left:${b.x*100}%;top:${b.y*100}%"></div>`)(toScr(st.ball))}
 function redrawStrokes(){const cv=$('#bcv');if(!cv)return;const c=cv.getContext('2d'),W_=cv.width,H_=cv.height;c.clearRect(0,0,W_,H_);

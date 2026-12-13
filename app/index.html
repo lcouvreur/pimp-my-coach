@@ -134,12 +134,12 @@ button.rcard{background:color-mix(in srgb,var(--brand) 8%,var(--bg))}
 .pitchb{position:relative;background:repeating-linear-gradient(180deg,#1f5ad1 0 10%,#2866e2 10% 20%);border-radius:12px;box-shadow:0 10px 24px rgba(15,29,58,.22);touch-action:none;user-select:none;-webkit-user-select:none}
 .pitchb svg{position:absolute;inset:0;width:100%;height:100%}.pitchb canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #btok{position:absolute;inset:0}.pitchb.drawing #btok{pointer-events:none}.pitchb.drawing{cursor:crosshair}
-.tok{position:absolute;transform:translate(-50%,-50%);width:clamp(34px,7vmin,52px);height:clamp(34px,7vmin,52px);border-radius:50%;display:grid;place-items:center;font:700 clamp(12px,2.4vmin,16px) Outfit,sans-serif;cursor:grab;touch-action:none;box-shadow:0 3px 6px rgba(0,0,0,.5)}
-.tok.us{background:var(--brand);color:var(--onbrand);border:2px solid #fff}.tok.gk{background:#6b7280;color:#fff}.tok.them{background:#e5484d;border:2px solid #fff}
+.tok{position:absolute;transform:translate(-50%,-50%);width:clamp(40px,8vmin,56px);height:clamp(40px,8vmin,56px);border-radius:50%;display:grid;place-items:center;font:700 clamp(12px,2.4vmin,16px) Outfit,sans-serif;cursor:grab;touch-action:none;box-shadow:0 3px 6px rgba(0,0,0,.5)}
+.tok.us{--tkb:#1f9d55;background:#1f9d55;color:#fff;border:2px solid #fff}.tok.gk{--tkb:#14713c;background:#14713c}.tok svg{width:72%;height:72%;pointer-events:none}.tok.them{background:#e5484d;border:2px solid #fff}
 .tok.ball{width:clamp(18px,3.4vmin,24px);height:clamp(18px,3.4vmin,24px);background:#fff;border:2px solid #ffcf33;z-index:2}.tok.drag{cursor:grabbing;transform:translate(-50%,-50%) scale(1.15);z-index:3}
 .tok:focus-visible{outline:3px solid #ffcf33;outline-offset:2px}
 .board.hz .pitchb{background:repeating-linear-gradient(90deg,#1f5ad1 0 10%,#2866e2 10% 20%)}
-.tok.us{background:#fff;color:#0f1d3a;border:2px solid var(--brand)}
+
 .acctw{position:relative}.login{background:var(--onbrand);color:var(--brand);border-color:var(--onbrand);min-width:88px}
 .acct{display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--onbrand) 12%,transparent);color:var(--onbrand);border:1px solid color-mix(in srgb,var(--onbrand) 40%,transparent);border-radius:999px;padding:4px 14px 4px 4px;min-height:44px;cursor:pointer;font:500 15px "DM Sans",sans-serif;max-width:260px}
 .av{width:34px;height:34px;border-radius:50%;background:var(--onbrand);color:var(--brand);display:grid;place-items:center;font-weight:700;flex:none}.am{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
