@@ -62,13 +62,14 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Profils des comptes inscrits (nom ou surnom, club, couleur, e-mail)
+    // Profils des comptes inscrits (nom ou surnom, club, cri de club, couleur, e-mail)
     match /users/{uid} {
       allow read: if own(uid) || isAdmin();
       allow create, update: if own(uid)
-        && request.resource.data.keys().hasOnly(['name', 'club', 'theme', 'email', 'created', 'updated'])
+        && request.resource.data.keys().hasOnly(['name', 'club', 'cry', 'theme', 'email', 'created', 'updated'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
         && request.resource.data.get('club', '').size() <= 60
+        && request.resource.data.get('cry', '').size() <= 80
         && request.resource.data.get('email', '').size() <= 120;
       allow delete: if own(uid);
     }

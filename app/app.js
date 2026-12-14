@@ -159,7 +159,7 @@ function runPlan(c,seed,ms){ms=ms||6000;
   if(best.mx-best.mn<=(tot%c.P?1:0))break}
  return best;
 }
-//module.exports={periods,mkCfg,runPlan,sim,search,repair};
+if(typeof module!='undefined')module.exports={periods,mkCfg,runPlan,sim,search,repair};
 
 /* ---------- version et environnement (remplis au déploiement) ---------- */
 const metaV=n=>(document.querySelector(`meta[name="${n}"]`)||{}).content||'';
@@ -716,33 +716,37 @@ const CLUBS=['Aalst','Amicale Anderlecht','Andenne','Anhée','Antwerp','Arcus','
 const THEMES={blue:{n:'Bleu (Orée)',c:'#002e56'},green:{n:'Vert (La Rasante)',c:'#0b6b3a'},red:{n:'Rouge (White Star)',c:'#b3121f'},yellow:{n:'Jaune (Ombrage)',c:'#f2c200'},black:{n:'Noir (Racing)',c:'#141414'}};
 ST.pref=Object.assign({club:'',theme:'blue',consent:null,welcomed:false},ST.pref||{});
 let PROFILE=null,ADMIN=false;
-const cleanProfile=p=>p&&typeof p=='object'?{name:cstr(p.name,60),club:cstr(p.club,60),theme:THEMES[p.theme]?p.theme:'blue',email:cstr(p.email,120)}:null;
+const cleanProfile=p=>p&&typeof p=='object'?{name:cstr(p.name,60),club:cstr(p.club,60),cry:cstr(p.cry,80),theme:THEMES[p.theme]?p.theme:'blue',email:cstr(p.email,120)}:null;
 const curClub=()=>((PROFILE&&PROFILE.club)||ST.pref.club||'').trim();
+const defCry=c=>(c?c+'! ':'')+'On va tout gagner !';
+const curCry=()=>((PROFILE&&PROFILE.cry)||ST.pref.cry||'').trim();
 const curTheme=()=>(PROFILE&&PROFILE.theme)||ST.pref.theme||'blue';
 const ourName=()=>curClub()||'notre équipe';
 function applyTheme(){const th=THEMES[curTheme()]?curTheme():'blue',c=curClub();
  document.documentElement.dataset.club=th;const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=THEMES[th].c;
  const isOree=/^(royal\s+)?or[ée]e$/i.test(c);document.documentElement.dataset.oree=isOree?'1':'0';$('#logo').hidden=!isOree;const cb=$('#clubb');cb.hidden=isOree||!c;cb.textContent=c;
- $('#tag').textContent=c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!';$('#footclub').textContent=(c||'Hockey')+' · hockey'}
-const clubSelect=(id,cur)=>{const inList=CLUBS.includes(cur);return `<label class="f">Club<select id="${id}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
- <label class="f" id="${id}OtherW"${cur&&!inList?'':' hidden'}>Nom du club<input type="text" id="${id}Other" maxlength="60" value="${cur&&!inList?esc(cur):''}"></label>`};
-const readClub=id=>{const v=$('#'+id).value;return v=='__other'?($('#'+id+'Other').value||'').trim().slice(0,60):v};
+ $('#tag').textContent=curCry()||(c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!');$('#footclub').textContent=(c||'Hockey')+' · hockey'}
+const clubSelect=(id,cur,cry)=>{const inList=CLUBS.includes(cur),cv=cry||defCry(cur);return `<label class="f">Club<select id="${id}" data-cur="${esc(cur||'')}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
+ <label class="f">Mon cri de club (affiché sous le titre)<input type="text" id="${id}Cry" maxlength="80" value="${esc(cv)}" data-auto="${cv==defCry(cur)?1:0}"></label>`};
+const readClub=id=>{const s=$('#'+id),v=s.value;return v=='__other'?(CLUBS.includes(s.dataset.cur)?'':s.dataset.cur||''):v};
+const readCry=id=>{const i=$('#'+id+'Cry'),v=(i&&i.value||'').trim().slice(0,80);return v||defCry(readClub(id))};
 const themePick=(name,cur)=>`<fieldset class="f"><legend>Couleur dominante</legend><div class="swatches">${Object.entries(THEMES).map(([k,t])=>`<label class="sw"><input type="radio" name="${name}" value="${k}"${k==cur?' checked':''}><i style="background:${t.c}"></i>${esc(t.n)}</label>`).join('')}</div></fieldset>`;
 const readTheme=name=>(document.querySelector(`input[name="${name}"]:checked`)||{}).value||'blue';
-document.addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'&&t.value!==undefined&&$('#'+t.id+'OtherW')){$('#'+t.id+'OtherW').hidden=t.value!='__other'}
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&/Cry$/.test(t.id))t.dataset.auto='0'});
+document.addEventListener('change',e=>{const t=e.target;const ci=t.tagName=='SELECT'&&$('#'+t.id+'Cry');if(ci&&ci.dataset.auto=='1')ci.value=defCry(readClub(t.id))
  if(t.type=='radio'&&/^(wTh|sTh|prTh)$/.test(t.name)){document.documentElement.dataset.club=t.value}});
 
 /* ---------- bienvenue et consentement ---------- */
 function welcome(){if(ST.pref.welcomed)return;
  $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Bienvenue"><h3>Bienvenue sur Pimp-my-coach</h3>
- <div class="form">${clubSelect('wClub',ST.pref.club)}</div>${themePick('wTh',ST.pref.theme)}
+ <div class="form">${clubSelect('wClub',ST.pref.club,ST.pref.cry)}</div>${themePick('wTh',ST.pref.theme)}
  <p class="note">Statistiques d’usage : avec votre accord, un identifiant anonyme est créé sur cet appareil pour compter l’utilisation de l’application (ouvertures, équipes, préparations, matchs). Aucun nom d’enfant n’est transmis. Vous pourrez changer d’avis dans « Confidentialité », en bas de page.</p>
  <p class="row"><button class="btn pri" id="wYes">Accepter les statistiques</button><button class="btn" id="wNo">Refuser</button></p></div>`}
 function privacyDialog(){openModal('priv','Confidentialité et statistiques',`
  <p>Les équipes et les matchs restent sur cet appareil, ou dans votre compte si vous êtes connecté. Le gestionnaire de l’application voit le nom, l’e-mail et le club des comptes inscrits, et des compteurs d’utilisation (ouvertures, équipes, préparations, matchs), jamais le contenu des équipes.</p>
  <p>Statistiques anonymes sans compte : <b>${ST.pref.consent=='yes'?'acceptées':'refusées'}</b>.</p>
- ${SYNC.user?'':`<div class="form">${clubSelect('sClub',ST.pref.club)}</div>${themePick('sTh',ST.pref.theme)}`}
- <p class="row"><button class="btn pri" id="pvYes">Accepter les statistiques</button><button class="btn" id="pvNo">Refuser</button>${SYNC.user?'':'<button class="btn" id="pvSave">Enregistrer club et couleur</button>'}</p>`)}
+ ${SYNC.user?'':`<div class="form">${clubSelect('sClub',ST.pref.club,ST.pref.cry)}</div>${themePick('sTh',ST.pref.theme)}`}
+ <p class="row"><button class="btn pri" id="pvYes">Accepter les statistiques</button><button class="btn" id="pvNo">Refuser</button>${SYNC.user?'':'<button class="btn" id="pvSave">Enregistrer club, cri et couleur</button>'}</p>`)}
 async function setConsent(v){ST.pref.consent=v;ST.pref.welcomed=true;save();
  if(v=='yes'&&FB&&!FB.auth.currentUser){try{await FB.Au.signInAnonymously(FB.auth)}catch(e){}}
  if(v=='no'&&SYNC.anon&&FB){try{await FB.F.deleteDoc(FB.F.doc(FB.db,'usage',SYNC.anon.uid))}catch(e){}try{await FB.Au.signOut(FB.auth)}catch(e){}}}
@@ -765,10 +769,12 @@ function renderAcct(){const b=$('#acctb');if(!b)return;const s=SYNC.status;
  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
  if(s=='on'&&MODAL=='login')closeModal();
 }
+async function saveUser(uid,d,merge){const{F,db}=FB,ref=F.doc(db,'users',uid);try{await F.setDoc(ref,d,merge?{merge:true}:undefined)}
+ catch(e){if(!('cry' in d)||!/permission/i.test(String(e&&(e.code||e.message))))throw e;const x={...d};delete x.cry;await F.setDoc(ref,x,merge?{merge:true}:undefined)}}
 function loginDialog(mode){if(!FB)return;const sign=mode=='new';
  openModal('login',sign?'Créer un compte':'Connexion',sign?`<form class="mform">
   <label class="f">Nom ou surnom (affiché en haut de l’écran)<input type="text" id="aName" maxlength="40" autocomplete="nickname"></label>
-  ${clubSelect('aClub',ST.pref.club)}${themePick('aTh',ST.pref.theme)}
+  ${clubSelect('aClub',ST.pref.club,ST.pref.cry)}${themePick('aTh',ST.pref.theme)}
   <label class="f">E-mail<input type="email" id="aMail" autocomplete="username"></label>
   <label class="f">Mot de passe (10 caractères minimum)<input type="password" id="aPw" autocomplete="new-password" minlength="10"></label></form>
   <p class="note">Votre nom, votre e-mail, votre club et des compteurs d’utilisation (équipes, préparations, matchs) sont visibles par le gestionnaire de l’application, jamais le contenu de vos équipes.</p>
@@ -778,11 +784,9 @@ function loginDialog(mode){if(!FB)return;const sign=mode=='new';
   <p>Pas encore de compte ? <button class="lnk" id="aToNew">Créer un compte</button></p><p class="msg" id="aMsg" role="status"></p>
   <p class="note">Utilisez le même compte sur le téléphone et le PC pour retrouver partout vos équipes et vos matchs.</p>`)}
 function profileDialog(first){const p=PROFILE||{};openModal('prof',first?'Complétez votre profil':'Mon profil',`<form class="mform">
- <label class="f">Nom ou surnom<input type="text" id="prName" maxlength="40" value="${esc(p.name||'')}"></label>${clubSelect('prClub',p.club||ST.pref.club)}${themePick('prTh',p.theme||ST.pref.theme)}</form>
+ <label class="f">Nom ou surnom<input type="text" id="prName" maxlength="40" value="${esc(p.name||'')}"></label>${clubSelect('prClub',p.club||ST.pref.club,p.cry||ST.pref.cry)}${themePick('prTh',p.theme||ST.pref.theme)}</form>
  <p class="row"><button class="btn pri" id="prSave">Enregistrer</button></p><p class="msg" id="prMsg" role="status"></p>
- <div class="share"><h4>Accès gestionnaire</h4><p class="note">Projet Firebase : <b>${esc((window.PMC_FIREBASE||{}).projectId||'?')}</b></p>
- <p class="note">Identifiant technique du compte : <code class="code">${esc(SYNC.user?SYNC.user.uid:'')}</code> <button class="btn sm" id="prCopy">Copier</button></p>
- <p class="note" id="prAdm">${ADMIN?'Accès gestionnaire : <b>reconnu</b>.':'Accès gestionnaire : non reconnu'+(ADMIN_WHY?' ('+esc(ADMIN_WHY)+')':'')+'.'}</p><p><button class="btn sm" id="prChk">Vérifier à nouveau</button></p></div>`)}
+`)}
 function pwDialog(){openModal('pw','Changer le mot de passe',`<form class="mform"><label class="f">Mot de passe actuel<input type="password" id="pCur" autocomplete="current-password"></label><label class="f">Nouveau mot de passe<input type="password" id="pNew" autocomplete="new-password" minlength="10"></label><label class="f">Confirmer le nouveau mot de passe<input type="password" id="pNew2" autocomplete="new-password" minlength="10"></label></form>
  <p class="row"><button class="btn pri" id="pGo">Enregistrer</button></p><p class="msg" id="pMsg" role="status"></p>`)}
 function deleteDialog(){const u=SYNC.user,own=ST.teams.filter(t=>t.cloud&&t.owner==u.uid),joined=ST.teams.filter(t=>t.cloud&&t.owner!=u.uid);
@@ -805,7 +809,7 @@ async function purgeAndReload(){stopSubs();ST.teams=ST.teams.filter(t=>!t.cloud)
  try{await FB.Au.signOut(FB.auth)}catch(e){}try{await FB.F.terminate(FB.db);await FB.F.clearIndexedDbPersistence(FB.db)}catch(e){}location.reload()}
 async function loadProfile(){const{F,db}=FB,u=SYNC.user;if(!u)return;
  try{const s=await F.getDoc(F.doc(db,'users',u.uid));PROFILE=s.exists()?cleanProfile(s.data()):PROFILE}catch(e){}
- if(PROFILE){ST.pref.club=PROFILE.club;ST.pref.theme=PROFILE.theme;save()}
+ if(PROFILE){if(PROFILE.cry)ST.pref.cry=PROFILE.cry;ST.pref.club=PROFILE.club;ST.pref.theme=PROFILE.theme;save()}
  applyTheme();renderAcct();if(!PROFILE&&SYNC.user&&MODAL!='login')profileDialog(true);
  await checkAdmin()
  $('#navAdmin').hidden=!ADMIN;if(!ADMIN&&TAB=='admin')setTab('teams')}
@@ -823,10 +827,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(menu&&!menu.hidden&&!(e.target.closest('#acctMenu')||e.target.closest('#acctBtn'))){menu.hidden=true;$('#acctBtn')?.setAttribute('aria-expanded','false')}
  if(!b)return;
  // bienvenue / confidentialité (sans Firebase aussi)
- if(b.id=='wYes'||b.id=='wNo'){ST.pref.club=readClub('wClub');ST.pref.theme=readTheme('wTh');$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
+ if(b.id=='wYes'||b.id=='wNo'){ST.pref.club=readClub('wClub');ST.pref.cry=readCry('wClub');ST.pref.theme=readTheme('wTh');$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
  if(b.id=='fPriv'){privacyDialog();return}
  if(b.id=='pvYes'||b.id=='pvNo'){await setConsent(b.id=='pvYes'?'yes':'no');closeModal();return}
- if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
+ if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.cry=readCry('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
  if(b.id=='fContact'||b.id=='mContact'){if(menu)menu.hidden=true;contactDialog();return}
  if(!FB){if(b.id=='cGo')$('#cMsg').textContent='Envoi impossible : synchronisation non configurée.';return}
  const{Au,auth,F,db}=FB;
@@ -838,11 +842,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(b.id=='mPw'){menu.hidden=true;pwDialog();return}
  if(b.id=='mProf'){menu.hidden=true;profileDialog(false);return}
  if(b.id=='mDel'){menu.hidden=true;deleteDialog();return}
- if(b.id=='prCopy'){try{await navigator.clipboard.writeText(SYNC.user.uid);b.textContent='Copié'}catch(err){b.textContent='Copie refusée'}return}
- if(b.id=='prChk'){b.disabled=true;await checkAdmin();$('#prAdm').innerHTML=ADMIN?'Accès gestionnaire : <b>reconnu</b>. L’onglet Admin est disponible.':'Accès gestionnaire : non reconnu'+(ADMIN_WHY?' ('+esc(ADMIN_WHY)+')':'')+'.';b.disabled=false;return}
- if(b.id=='prSave'){const name=($('#prName').value||'').trim(),club=readClub('prClub'),theme=readTheme('prTh'),m=$('#prMsg');
+ if(b.id=='prSave'){const name=($('#prName').value||'').trim(),club=readClub('prClub'),cry=readCry('prClub'),theme=readTheme('prTh'),m=$('#prMsg');
   if(!name){m.textContent='Indiquez un nom ou un surnom.';return}
-  try{const u=SYNC.user;await F.setDoc(F.doc(db,'users',u.uid),{name,club,theme,email:u.email||'',updated:Date.now()},{merge:true});PROFILE={name,club,theme,email:u.email||''};ST.pref.club=club;ST.pref.theme=theme;save();applyTheme();renderAcct();closeModal()}
+  try{const u=SYNC.user;await saveUser(u.uid,{name,club,cry,theme,email:u.email||'',updated:Date.now()},true);PROFILE={name,club,cry,theme,email:u.email||''};ST.pref.club=club;ST.pref.cry=cry;ST.pref.theme=theme;save();applyTheme();renderAcct();closeModal()}
   catch(err){m.textContent='Enregistrement impossible. Vérifiez la connexion.'}return}
  if(b.id=='aIn'||b.id=='aReset'){const mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
   try{if(b.id=='aReset'){if(!mail){m.textContent='Indiquez d’abord votre e-mail.';return}await Au.sendPasswordResetEmail(auth,mail);m.textContent='Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé.';return}
@@ -851,13 +853,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
    const r=await Au.signInWithEmailAndPassword(auth,mail,pw);
    if(prev&&r.user.uid!=prev)F.setDoc(F.doc(db,'usage',r.user.uid),{anonIds:F.arrayUnion(prev)},{merge:true}).catch(()=>{})}
   catch(err){m.textContent=AUTHMSG[err&&err.code]||'Connexion impossible. Réessayez.'}return}
- if(b.id=='aNew'){const name=($('#aName').value||'').trim(),club=readClub('aClub'),theme=readTheme('aTh'),mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
+ if(b.id=='aNew'){const name=($('#aName').value||'').trim(),club=readClub('aClub'),cry=readCry('aClub'),theme=readTheme('aTh'),mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
   if(!name){m.textContent='Indiquez un nom ou un surnom.';return}if(!mail){m.textContent='Indiquez votre e-mail.';return}if(pw.length<10){m.textContent='Choisissez un mot de passe d’au moins 10 caractères.';return}
   try{m.textContent='Création du compte…';let user;const cur=auth.currentUser,wasAnon=!!(cur&&cur.isAnonymous);
    if(wasAnon){const r=await Au.linkWithCredential(cur,Au.EmailAuthProvider.credential(mail,pw));user=r.user}
    else{const r=await Au.createUserWithEmailAndPassword(auth,mail,pw);user=r.user}
-   await F.setDoc(F.doc(db,'users',user.uid),{name,club,theme,email:mail,created:Date.now(),updated:Date.now()});
-   PROFILE={name,club,theme,email:mail};ST.pref.club=club;ST.pref.theme=theme;save();
+   await saveUser(user.uid,{name,club,cry,theme,email:mail,created:Date.now(),updated:Date.now()});
+   PROFILE={name,club,cry,theme,email:mail};ST.pref.club=club;ST.pref.cry=cry;ST.pref.theme=theme;save();
    try{await Au.sendEmailVerification(user)}catch(e){}
    if(wasAnon)onUser(auth.currentUser||user);else{applyTheme();renderAcct()}
    usage({});closeModal()}
@@ -883,6 +885,92 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
    $('.mbox').innerHTML='<h3>Message envoyé</h3><p>Merci ! Le gestionnaire de l’application a bien reçu votre message.</p><p><button class="btn pri" data-close>Fermer</button></p>'}
   catch(err){b.disabled=false;m.textContent='Envoi impossible. Vérifiez la connexion et réessayez.'}return}
 });
+
+/* ---------- ressources ---------- */
+let RMODE=null;
+const RES={
+ indoor:[
+  {k:'board',t:'Tableau noir',d:'Terrain en plein écran : déplacez les joueurs, la balle et les adversaires, dessinez des flèches.'},
+  {u:'https://hockey.be/wp-content/uploads/2024/11/BEL-Indoor-Rules-FR.pdf',t:'Règles de la fédération',d:'Règles de jeu du hockey indoor (ARBH, PDF).'},
+  {u:'https://www.youtube.com/watch?v=l7SNb1FD3BA',t:'Les règles indoor en vidéo',d:'Expliquées par un papa (YouTube).'},
+  {u:'https://www.youtube.com/watch?v=F3xw1UN-pLM&t=127s',t:'Le positionnement indoor en vidéo',d:'Expliqué par un papa (YouTube).'},
+  {u:'docs/start-2-coach-lfh.pdf',t:'Start 2 Coach',d:'La boîte à outils du coach-parent débutant (LFH, PDF).'}],
+ outdoor:[
+  {k:'board',t:'Tableau noir',d:'Terrain en plein écran : déplacez les joueurs, la balle et les adversaires, dessinez des flèches.'},
+  {u:'https://hockey.be/wp-content/uploads/2025/12/RS-LFH-2025-2026.pdf',t:'Règles de la fédération',d:'Règlement sportif de la LFH 2025-2026 (PDF).'},
+  {u:'https://www.youtube.com/watch?v=RXssykP8wOY&t=13s',t:'Les règles outdoor en vidéo',d:'Expliquées par un papa (YouTube).'},
+  {u:'docs/start-2-coach-lfh.pdf',t:'Start 2 Coach',d:'La boîte à outils du coach-parent débutant (LFH, PDF).'}]};
+function renderResources(){const m=RMODE||S.mode;
+ $('#resources').innerHTML=`<div class="card"><div class="row between"><h2>Ressources${info('resources')}</h2>
+ <div class="seg sm" role="group" aria-label="Type de hockey"><button data-rmode="indoor" aria-pressed="${m=='indoor'}">Indoor</button><button data-rmode="outdoor" aria-pressed="${m=='outdoor'}">Outdoor</button></div></div>
+ <div class="rgrid">${RES[m].map(r=>r.k?`<button class="rcard" data-board="${m}"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></button>`
+  :`<a class="rcard" href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.t)} <span aria-hidden="true">↗</span></b><span>${esc(r.d)}</span></a>`).join('')}</div>
+ <p class="note">Les liens s’ouvrent dans un nouvel onglet. Les vidéos et les règles demandent une connexion Internet.</p></div>`}
+$('#resources').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rmode){RMODE=b.dataset.rmode;renderResources()}
+ else if(b.dataset.board)openBoard(b.dataset.board)});
+
+/* ---------- tableau noir ---------- */
+const BOARD={};let BD=null;
+function boardInit(m){const pos=posOf(m),sl=slots(pos),rows=[[],[],[]];sl.forEach((id,k)=>rows[(pos.find(p=>p.id==id)||{l:1}).l].push(k));
+ const ys={2:.58,1:.71,0:.84},ab=n=>{const s=String(n||'?').replace(/[^A-Za-zÀ-ÿ]/g,'');return s.length<=4?s:s.slice(0,3)};const us=[];
+ [2,1,0].forEach(l=>rows[l].forEach((k,j,a)=>{const p=pos.find(q=>q.id==sl[k]);us.push({x:(j+1)/(a.length+1),y:ys[l],lab:ab(p&&p.n),full:p?p.n:''})}));
+ if(hasKeeper(m))us.push({x:.5,y:.95,lab:'G',full:W().gk});
+ const them=us.map(p=>({x:1-p.x,y:1-p.y,lab:'',gk:p.lab=='G',full:p.full?'Adversaire · '+p.full:'Adversaire'}));
+ return{us,them,ball:{x:.5,y:.5},strokes:[],showThem:true}}
+function pitchSVG(m,hz){const L='rgba(255,255,255,.85)';const ind=m=='indoor';
+ return `<svg viewBox="${hz?'0 0 160 100':'0 0 100 160'}" preserveAspectRatio="none" aria-hidden="true"><g${hz?' transform="matrix(0 1 -1 0 160 0)"':''}><rect x="2" y="2" width="96" height="156" fill="none" stroke="${L}" stroke-width=".6"/>
+ <line x1="2" y1="80" x2="98" y2="80" stroke="${L}" stroke-width=".5"/>${ind?'':`<line x1="2" y1="42" x2="98" y2="42" stroke="${L}" stroke-width=".4" stroke-dasharray="2 1.5"/><line x1="2" y1="118" x2="98" y2="118" stroke="${L}" stroke-width=".4" stroke-dasharray="2 1.5"/>`}
+ <path d="M${ind?22:18} 2 A ${ind?28:32} ${ind?28:32} 0 0 0 ${ind?78:82} 2" fill="none" stroke="${L}" stroke-width=".6"/><path d="M${ind?22:18} 158 A ${ind?28:32} ${ind?28:32} 0 0 1 ${ind?78:82} 158" fill="none" stroke="${L}" stroke-width=".6"/>
+ <rect x="44" y="0" width="12" height="2" fill="${L}"/><rect x="44" y="158" width="12" height="2" fill="${L}"/><circle cx="50" cy="${ind?14:20}" r=".7" fill="${L}"/><circle cx="50" cy="${ind?146:140}" r=".7" fill="${L}"/></g></svg>`}
+const bkey=m=>m+'|'+T().id+'|'+JSON.stringify(posOf(m))+hasKeeper(m);
+function openBoard(m){const k=bkey(m);if(!BOARD[k])BOARD[k]=boardInit(m);BD={m,k,st:BOARD[k],mode:'move'};
+ const ov=$('#board');ov.innerHTML=`<div class="bbar"><b>Tableau noir · ${m=='indoor'?'Indoor':'Outdoor'}</b>
+ <div class="seg sm" role="group" aria-label="Outil"><button data-bt="move" aria-pressed="true">Déplacer</button><button data-bt="draw" aria-pressed="false">Dessiner</button></div>
+ <button class="btn sm" id="bClr">Effacer les traits</button><button class="btn sm" id="bThem" aria-pressed="${BD.st.showThem}">Adversaires</button><button class="btn sm" id="bReset">Remettre en place</button><button class="btn sm pri" id="bClose">Fermer</button></div>
+ <div class="bwrap"><div class="pitchb" id="pitchb"></div></div>`;
+ ov.hidden=false;document.body.classList.add('noscroll');
+ try{if(ov.requestFullscreen&&!document.fullscreenElement)ov.requestFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(sizeBoard,30)}
+function closeBoard(){const ov=$('#board');ov.hidden=true;ov.innerHTML='';BD=null;document.body.classList.remove('noscroll');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+const toScr=p=>BD.hz?{x:1-p.y,y:p.x}:{x:p.x,y:p.y};
+const fromScr=s=>BD.hz?{x:s.y,y:1-s.x}:{x:s.x,y:s.y};
+function sizeBoard(){if(!BD)return;const w=$('.bwrap'),pb=$('#pitchb');if(!w||!pb)return;const W_=w.clientWidth-16,H_=w.clientHeight-16,hz=W_>H_*1.15;
+ if(BD.hz!==hz||!pb.firstChild){BD.hz=hz;$('#board').classList.toggle('hz',hz);pb.innerHTML=pitchSVG(BD.m,hz)+'<canvas id="bcv"></canvas><div id="btok"></div>';pb.classList.toggle('drawing',BD.mode=='draw');drawTokens()}
+ const r=hz?160/100:100/160;
+ let h=H_,wd=h*r;if(wd>W_){wd=W_;h=wd/r}pb.style.width=wd+'px';pb.style.height=h+'px';
+ const cv=$('#bcv'),dpr=window.devicePixelRatio||1;cv.width=Math.round(wd*dpr);cv.height=Math.round(h*dpr);redrawStrokes()}
+const TKI={ele:'<circle cx="5" cy="9.5" r="4.6"/><circle cx="19" cy="9.5" r="4.6"/><ellipse cx="12" cy="10" rx="5.6" ry="6.2"/><path d="M12 13.5v4.8q0 2.6 2.8 2.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="9.7" cy="9" r="1.1" fill="var(--tkd)"/><circle cx="14.3" cy="9" r="1.1" fill="var(--tkd)"/>',lion:'<circle cx="12.0" cy="4.4" r="3.3"/><circle cx="16.3" cy="5.7" r="3.3"/><circle cx="19.3" cy="9.1" r="3.3"/><circle cx="19.9" cy="13.5" r="3.3"/><circle cx="18.0" cy="17.6" r="3.3"/><circle cx="14.3" cy="20.1" r="3.3"/><circle cx="9.7" cy="20.1" r="3.3"/><circle cx="6.0" cy="17.6" r="3.3"/><circle cx="4.1" cy="13.5" r="3.3"/><circle cx="4.7" cy="9.1" r="3.3"/><circle cx="7.7" cy="5.7" r="3.3"/><circle cx="12" cy="12.4" r="8.4"/><circle cx="12" cy="12.8" r="6.2" fill="var(--tkl)"/><circle cx="9.7" cy="11.4" r="1.1"/><circle cx="14.3" cy="11.4" r="1.1"/><path d="M10.5 14h3L12 15.8z"/><path d="M12 15.8v1.2M10.3 17.4q1.7 1.1 3.4 0" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>',star:'<path d="M12 1.5l3.1 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.3l-6.4 3.6 1.5-7.1-5.4-4.9 7.2-.8z"/>',gk:'<path d="M3.8 12.6C3.8 7 7.4 3 12 3s8.2 4 8.2 9.6V13H3.8z"/><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.6 13v3.6c0 3.3 2.9 5.4 6.4 5.9 3.5-.5 6.4-2.6 6.4-5.9V13"/><path d="M9 13v8.6M12 13v9.4M15 13v8.6M5.8 17.2h12.4"/></g><path d="M6 6.8q6-3.2 12 0" fill="none" stroke="var(--tkd)" stroke-width="1" stroke-linecap="round" opacity=".7"/>'};
+function tkIcon(p){const n=String(p.full||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),k=p.gk||p.lab=='G'?'gk':/elephant/.test(n)?'ele':/lion/.test(n)?'lion':/etoile/.test(n)?'star':'';return k?`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${TKI[k]}</svg>`:''}
+function drawTokens(){const st=BD.st,tok=(p,cls,i,grp)=>{const s=toScr(p),ic=tkIcon(p);if(ic)cls+=' ic';if(p.gk||p.lab=='G')cls+=' gk';return `<div class="tok ${cls}" role="button" tabindex="0" aria-label="${esc(p.full||'Pion')}" data-g="${grp}" data-i="${i}" style="left:${s.x*100}%;top:${s.y*100}%">${ic||esc(p.lab)}</div>`};
+ $('#btok').innerHTML=st.us.map((p,i)=>tok(p,'us',i,'us')).join('')+(st.showThem?st.them.map((p,i)=>tok(p,'them',i,'them')).join(''):'')+
+  (b=>`<div class="tok ball" role="button" tabindex="0" aria-label="Balle" data-g="ball" data-i="0" style="left:${b.x*100}%;top:${b.y*100}%"></div>`)(toScr(st.ball))}
+function redrawStrokes(){const cv=$('#bcv');if(!cv)return;const c=cv.getContext('2d'),W_=cv.width,H_=cv.height;c.clearRect(0,0,W_,H_);
+ c.lineCap='round';c.lineJoin='round';c.strokeStyle='#ffcf33';c.fillStyle='#ffcf33';c.lineWidth=Math.max(3,W_/110);
+ for(const s0 of BD.st.strokes){if(s0.length<2)continue;const s=s0.map(toScr);c.beginPath();c.moveTo(s[0].x*W_,s[0].y*H_);for(const p of s)c.lineTo(p.x*W_,p.y*H_);c.stroke();
+  const a=s[s.length-1];let b=s[Math.max(0,s.length-6)];const ang=Math.atan2((a.y-b.y)*H_,(a.x-b.x)*W_),L=c.lineWidth*4;
+  if(Math.hypot((a.x-b.x)*W_,(a.y-b.y)*H_)>2){c.beginPath();c.moveTo(a.x*W_,a.y*H_);c.lineTo(a.x*W_-L*Math.cos(ang-.45),a.y*H_-L*Math.sin(ang-.45));c.lineTo(a.x*W_-L*Math.cos(ang+.45),a.y*H_-L*Math.sin(ang+.45));c.closePath();c.fill()}}}
+const relPos=e=>{const r=$('#pitchb').getBoundingClientRect();return fromScr({x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))})};
+let DRAG=null;
+$('#board').addEventListener('pointerdown',e=>{if(!BD)return;const t=e.target.closest('.tok');
+ if(t&&BD.mode=='move'){e.preventDefault();DRAG={el:t,g:t.dataset.g,i:+t.dataset.i};t.setPointerCapture(e.pointerId);t.classList.add('drag');return}
+ if(BD.mode=='draw'&&e.target.closest('#pitchb')){e.preventDefault();const s=[relPos(e)];BD.st.strokes.push(s);DRAG={draw:s};$('#pitchb').setPointerCapture(e.pointerId)}});
+$('#board').addEventListener('pointermove',e=>{if(!BD||!DRAG)return;const p=relPos(e);
+ if(DRAG.draw){DRAG.draw.push(p);redrawStrokes();return}
+ const o=DRAG.g=='ball'?BD.st.ball:BD.st[DRAG.g][DRAG.i];o.x=p.x;o.y=p.y;const s=toScr(p);DRAG.el.style.left=s.x*100+'%';DRAG.el.style.top=s.y*100+'%'});
+const endDrag=()=>{if(DRAG&&DRAG.el)DRAG.el.classList.remove('drag');DRAG=null};
+$('#board').addEventListener('pointerup',endDrag);$('#board').addEventListener('pointercancel',endDrag);
+$('#board').addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tok');if(e.key=='Escape'){closeBoard();return}if(!t||!BD)return;
+ const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];if(!d)return;e.preventDefault();
+ const o=t.dataset.g=='ball'?BD.st.ball:BD.st[t.dataset.g][+t.dataset.i],s=toScr(o),n=fromScr({x:Math.min(1,Math.max(0,s.x+d[0])),y:Math.min(1,Math.max(0,s.y+d[1]))});o.x=n.x;o.y=n.y;t.style.left=(s.x+d[0])*100+'%';t.style.top=(s.y+d[1])*100+'%'});
+$('#board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!BD)return;
+ if(b.dataset.bt){BD.mode=b.dataset.bt;for(const x of document.querySelectorAll('#board [data-bt]'))x.setAttribute('aria-pressed',String(x===b));$('#pitchb').classList.toggle('drawing',BD.mode=='draw')}
+ else if(b.id=='bClr'){BD.st.strokes.length=0;redrawStrokes()}
+ else if(b.id=='bThem'){BD.st.showThem=!BD.st.showThem;b.setAttribute('aria-pressed',String(BD.st.showThem));drawTokens()}
+ else if(b.id=='bReset'){const keep=BD.st.strokes;BOARD[BD.k]=boardInit(BD.m);BD.st=BOARD[BD.k];BD.st.strokes=keep;$('#bThem').setAttribute('aria-pressed','true');drawTokens()}
+ else if(b.id=='bClose')closeBoard()});
+window.addEventListener('resize',()=>{if(BD)sizeBoard()});
+document.addEventListener('fullscreenchange',()=>{if(BD)setTimeout(sizeBoard,50)});
 
 /* ---------- page d'administration ---------- */
 let ADM=null;
@@ -956,6 +1044,7 @@ function infoText(k){const w=W(),j=w.js,gk=w.gkm;return({
  scorers:[w.bu,`Le nombre de buts de chaque ${w.j} sur la saison, avec le détail : buts sur penalty-corner (PC) et buts en jeu. « Buts / match » divise les buts par le nombre de matchs joués sur le terrain : les matchs où ${w.le} ${w.j} était ${gk} ne comptent pas.`],
  minutes:['Temps de jeu cumulé',`Temps de jeu des ${j} de champ (hors ${gk}), additionné sur tous les matchs. Est indiqué ensuite le nombre de matchs joués et le nombre de fois où ${w.le} ${w.j} a été ${gk}.`],
  opp:['Par adversaire',`Les résultats contre chaque équipe : J = matchs joués, V = victoires, N = nuls, D = défaites, puis buts marqués et encaissés.`],
+ resources:['Ressources',`Des outils et des liens utiles, séparés pour l’indoor et l’outdoor. Le tableau noir s’ouvre en plein écran : maintenez le doigt (ou le clic) sur un pion pour le déplacer ; « Dessiner » permet de tracer des flèches.`],
  matches:['Les matchs',`Tous les matchs clôturés ou enregistrés, du plus récent au plus ancien. « Ouvrir » permet de relire et de modifier la feuille de match, ou de la supprimer.`]
  })[k]||['Information','']}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(!b)return;e.preventDefault();const[t,x]=infoText(b.dataset.info);openModal('info',esc(t),`<p class="itext">${esc(x)}</p><p><button class="btn pri" data-close>Compris</button></p>`)});
@@ -1076,8 +1165,8 @@ document.addEventListener('submit',e=>e.preventDefault());
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const tb=c.closest('table');c.dataset.l=(tb&&tb.rows[0].cells[i]&&tb.rows[0].cells[i].textContent)||''}}).observe(document.body,{childList:true,subtree:true});
 /* ---------- onglets ---------- */
 function setTab(t){TAB=t;save();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.tab==t);
- for(const s of ['teams','prep','plan','live','season','admin'])$('#'+s).hidden=s!=t;
- if(t=='teams')renderTeams();if(t=='prep')renderPrep();if(t=='plan')renderPlan();if(t=='live')renderLive();if(t=='season')renderSeason();if(t=='admin'){renderAdmin();if(ADMIN&&FB)loadAdmin()}}
+ for(const s of ['teams','prep','plan','live','season','resources','admin'])$('#'+s).hidden=s!=t;
+ if(t=='teams')renderTeams();if(t=='prep')renderPrep();if(t=='plan')renderPlan();if(t=='live')renderLive();if(t=='season')renderSeason();if(t=='resources')renderResources();if(t=='admin'){renderAdmin();if(ADMIN&&FB)loadAdmin()}}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)});
 setInterval(tick,250);
 if(TAB=='admin')TAB='teams';applyTheme();renderTeamBar();setTab(TAB);welcome();initSync();
