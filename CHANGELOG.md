@@ -5,6 +5,10 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 2.1.1
+- « Passer en production » et « Revenir à une version » relancent le déploiement sur le nouveau code, pour que le site de production soit bien mis à jour.
+- Règles Firestore : en-tête mis à jour (version 2.1.0, cri de club) ; contenu inchangé.
+
 ## 2.1.0
 - Nouvel onglet « Ressources » (après Saison), avec un sélecteur Indoor / Outdoor.
 - Ressources outdoor : vidéo des règles expliquées par un papa.

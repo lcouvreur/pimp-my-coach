@@ -1,5 +1,5 @@
 rules_version = '2';
-// Règles d'accès Pimp-my-coach (version 2.0.0)
+// Règles d'accès Pimp-my-coach (version 2.1.0 : ajout du cri de club)
 // À coller dans Firebase › Firestore Database › Règles, dans CHAQUE projet (test et production).
 service cloud.firestore {
   match /databases/{database}/documents {
