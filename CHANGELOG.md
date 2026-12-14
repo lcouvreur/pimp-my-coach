@@ -8,6 +8,7 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 ## 2.1.0
 - Nouvel onglet « Ressources » (après Saison), avec un sélecteur Indoor / Outdoor.
 - Ressources outdoor : vidéo des règles expliquées par un papa.
+- « Mon cri de club » remplace le champ « Nom du club » (création de compte, profil, bienvenue) : il s’affiche sous le titre. Pré-rempli avec « <club>! On va tout gagner ! », modifiable à volonté. Règles Firestore mises à jour (champ `cry`).
 - Tableau noir en plein écran (fond blanc, terrain bleu comme dans le reste de l’application ; en indoor, les pions ont la forme du poste — éléphant, lion, étoile, casque de gardien — en vert pour nous et en rouge pour les adversaires) : postes de l’équipe, gardien, balle et adversaires à déplacer au doigt ou à la souris ; dessin de flèches ; « Remettre en place ». Terrain vertical sur téléphone, horizontal sur grand écran.
 - Liens : règles de la fédération (indoor ARBH, règlement sportif LFH 2025-2026 en outdoor), vidéos indoor (règles et positionnement), document Start 2 Coach de la LFH.
 - Mon profil : retrait du bloc « Accès gestionnaire ».

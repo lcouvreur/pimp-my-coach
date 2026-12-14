@@ -716,33 +716,37 @@ const CLUBS=['Aalst','Amicale Anderlecht','Andenne','Anhée','Antwerp','Arcus','
 const THEMES={blue:{n:'Bleu (Orée)',c:'#002e56'},green:{n:'Vert (La Rasante)',c:'#0b6b3a'},red:{n:'Rouge (White Star)',c:'#b3121f'},yellow:{n:'Jaune (Ombrage)',c:'#f2c200'},black:{n:'Noir (Racing)',c:'#141414'}};
 ST.pref=Object.assign({club:'',theme:'blue',consent:null,welcomed:false},ST.pref||{});
 let PROFILE=null,ADMIN=false;
-const cleanProfile=p=>p&&typeof p=='object'?{name:cstr(p.name,60),club:cstr(p.club,60),theme:THEMES[p.theme]?p.theme:'blue',email:cstr(p.email,120)}:null;
+const cleanProfile=p=>p&&typeof p=='object'?{name:cstr(p.name,60),club:cstr(p.club,60),cry:cstr(p.cry,80),theme:THEMES[p.theme]?p.theme:'blue',email:cstr(p.email,120)}:null;
 const curClub=()=>((PROFILE&&PROFILE.club)||ST.pref.club||'').trim();
+const defCry=c=>(c?c+'! ':'')+'On va tout gagner !';
+const curCry=()=>((PROFILE&&PROFILE.cry)||ST.pref.cry||'').trim();
 const curTheme=()=>(PROFILE&&PROFILE.theme)||ST.pref.theme||'blue';
 const ourName=()=>curClub()||'notre équipe';
 function applyTheme(){const th=THEMES[curTheme()]?curTheme():'blue',c=curClub();
  document.documentElement.dataset.club=th;const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=THEMES[th].c;
  const isOree=/^(royal\s+)?or[ée]e$/i.test(c);document.documentElement.dataset.oree=isOree?'1':'0';$('#logo').hidden=!isOree;const cb=$('#clubb');cb.hidden=isOree||!c;cb.textContent=c;
- $('#tag').textContent=c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!';$('#footclub').textContent=(c||'Hockey')+' · hockey'}
-const clubSelect=(id,cur)=>{const inList=CLUBS.includes(cur);return `<label class="f">Club<select id="${id}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
- <label class="f" id="${id}OtherW"${cur&&!inList?'':' hidden'}>Nom du club<input type="text" id="${id}Other" maxlength="60" value="${cur&&!inList?esc(cur):''}"></label>`};
-const readClub=id=>{const v=$('#'+id).value;return v=='__other'?($('#'+id+'Other').value||'').trim().slice(0,60):v};
+ $('#tag').textContent=curCry()||(c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!');$('#footclub').textContent=(c||'Hockey')+' · hockey'}
+const clubSelect=(id,cur,cry)=>{const inList=CLUBS.includes(cur),cv=cry||defCry(cur);return `<label class="f">Club<select id="${id}" data-cur="${esc(cur||'')}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
+ <label class="f">Mon cri de club (affiché sous le titre)<input type="text" id="${id}Cry" maxlength="80" value="${esc(cv)}" data-auto="${cv==defCry(cur)?1:0}"></label>`};
+const readClub=id=>{const s=$('#'+id),v=s.value;return v=='__other'?(CLUBS.includes(s.dataset.cur)?'':s.dataset.cur||''):v};
+const readCry=id=>{const i=$('#'+id+'Cry'),v=(i&&i.value||'').trim().slice(0,80);return v||defCry(readClub(id))};
 const themePick=(name,cur)=>`<fieldset class="f"><legend>Couleur dominante</legend><div class="swatches">${Object.entries(THEMES).map(([k,t])=>`<label class="sw"><input type="radio" name="${name}" value="${k}"${k==cur?' checked':''}><i style="background:${t.c}"></i>${esc(t.n)}</label>`).join('')}</div></fieldset>`;
 const readTheme=name=>(document.querySelector(`input[name="${name}"]:checked`)||{}).value||'blue';
-document.addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'&&t.value!==undefined&&$('#'+t.id+'OtherW')){$('#'+t.id+'OtherW').hidden=t.value!='__other'}
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&/Cry$/.test(t.id))t.dataset.auto='0'});
+document.addEventListener('change',e=>{const t=e.target;const ci=t.tagName=='SELECT'&&$('#'+t.id+'Cry');if(ci&&ci.dataset.auto=='1')ci.value=defCry(readClub(t.id))
  if(t.type=='radio'&&/^(wTh|sTh|prTh)$/.test(t.name)){document.documentElement.dataset.club=t.value}});
 
 /* ---------- bienvenue et consentement ---------- */
 function welcome(){if(ST.pref.welcomed)return;
  $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Bienvenue"><h3>Bienvenue sur Pimp-my-coach</h3>
- <div class="form">${clubSelect('wClub',ST.pref.club)}</div>${themePick('wTh',ST.pref.theme)}
+ <div class="form">${clubSelect('wClub',ST.pref.club,ST.pref.cry)}</div>${themePick('wTh',ST.pref.theme)}
  <p class="note">Statistiques d’usage : avec votre accord, un identifiant anonyme est créé sur cet appareil pour compter l’utilisation de l’application (ouvertures, équipes, préparations, matchs). Aucun nom d’enfant n’est transmis. Vous pourrez changer d’avis dans « Confidentialité », en bas de page.</p>
  <p class="row"><button class="btn pri" id="wYes">Accepter les statistiques</button><button class="btn" id="wNo">Refuser</button></p></div>`}
 function privacyDialog(){openModal('priv','Confidentialité et statistiques',`
  <p>Les équipes et les matchs restent sur cet appareil, ou dans votre compte si vous êtes connecté. Le gestionnaire de l’application voit le nom, l’e-mail et le club des comptes inscrits, et des compteurs d’utilisation (ouvertures, équipes, préparations, matchs), jamais le contenu des équipes.</p>
  <p>Statistiques anonymes sans compte : <b>${ST.pref.consent=='yes'?'acceptées':'refusées'}</b>.</p>
- ${SYNC.user?'':`<div class="form">${clubSelect('sClub',ST.pref.club)}</div>${themePick('sTh',ST.pref.theme)}`}
- <p class="row"><button class="btn pri" id="pvYes">Accepter les statistiques</button><button class="btn" id="pvNo">Refuser</button>${SYNC.user?'':'<button class="btn" id="pvSave">Enregistrer club et couleur</button>'}</p>`)}
+ ${SYNC.user?'':`<div class="form">${clubSelect('sClub',ST.pref.club,ST.pref.cry)}</div>${themePick('sTh',ST.pref.theme)}`}
+ <p class="row"><button class="btn pri" id="pvYes">Accepter les statistiques</button><button class="btn" id="pvNo">Refuser</button>${SYNC.user?'':'<button class="btn" id="pvSave">Enregistrer club, cri et couleur</button>'}</p>`)}
 async function setConsent(v){ST.pref.consent=v;ST.pref.welcomed=true;save();
  if(v=='yes'&&FB&&!FB.auth.currentUser){try{await FB.Au.signInAnonymously(FB.auth)}catch(e){}}
  if(v=='no'&&SYNC.anon&&FB){try{await FB.F.deleteDoc(FB.F.doc(FB.db,'usage',SYNC.anon.uid))}catch(e){}try{await FB.Au.signOut(FB.auth)}catch(e){}}}
@@ -765,10 +769,12 @@ function renderAcct(){const b=$('#acctb');if(!b)return;const s=SYNC.status;
  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
  if(s=='on'&&MODAL=='login')closeModal();
 }
+async function saveUser(uid,d,merge){const{F,db}=FB,ref=F.doc(db,'users',uid);try{await F.setDoc(ref,d,merge?{merge:true}:undefined)}
+ catch(e){if(!('cry' in d)||!/permission/i.test(String(e&&(e.code||e.message))))throw e;const x={...d};delete x.cry;await F.setDoc(ref,x,merge?{merge:true}:undefined)}}
 function loginDialog(mode){if(!FB)return;const sign=mode=='new';
  openModal('login',sign?'Créer un compte':'Connexion',sign?`<form class="mform">
   <label class="f">Nom ou surnom (affiché en haut de l’écran)<input type="text" id="aName" maxlength="40" autocomplete="nickname"></label>
-  ${clubSelect('aClub',ST.pref.club)}${themePick('aTh',ST.pref.theme)}
+  ${clubSelect('aClub',ST.pref.club,ST.pref.cry)}${themePick('aTh',ST.pref.theme)}
   <label class="f">E-mail<input type="email" id="aMail" autocomplete="username"></label>
   <label class="f">Mot de passe (10 caractères minimum)<input type="password" id="aPw" autocomplete="new-password" minlength="10"></label></form>
   <p class="note">Votre nom, votre e-mail, votre club et des compteurs d’utilisation (équipes, préparations, matchs) sont visibles par le gestionnaire de l’application, jamais le contenu de vos équipes.</p>
@@ -778,7 +784,7 @@ function loginDialog(mode){if(!FB)return;const sign=mode=='new';
   <p>Pas encore de compte ? <button class="lnk" id="aToNew">Créer un compte</button></p><p class="msg" id="aMsg" role="status"></p>
   <p class="note">Utilisez le même compte sur le téléphone et le PC pour retrouver partout vos équipes et vos matchs.</p>`)}
 function profileDialog(first){const p=PROFILE||{};openModal('prof',first?'Complétez votre profil':'Mon profil',`<form class="mform">
- <label class="f">Nom ou surnom<input type="text" id="prName" maxlength="40" value="${esc(p.name||'')}"></label>${clubSelect('prClub',p.club||ST.pref.club)}${themePick('prTh',p.theme||ST.pref.theme)}</form>
+ <label class="f">Nom ou surnom<input type="text" id="prName" maxlength="40" value="${esc(p.name||'')}"></label>${clubSelect('prClub',p.club||ST.pref.club,p.cry||ST.pref.cry)}${themePick('prTh',p.theme||ST.pref.theme)}</form>
  <p class="row"><button class="btn pri" id="prSave">Enregistrer</button></p><p class="msg" id="prMsg" role="status"></p>
 `)}
 function pwDialog(){openModal('pw','Changer le mot de passe',`<form class="mform"><label class="f">Mot de passe actuel<input type="password" id="pCur" autocomplete="current-password"></label><label class="f">Nouveau mot de passe<input type="password" id="pNew" autocomplete="new-password" minlength="10"></label><label class="f">Confirmer le nouveau mot de passe<input type="password" id="pNew2" autocomplete="new-password" minlength="10"></label></form>
@@ -803,7 +809,7 @@ async function purgeAndReload(){stopSubs();ST.teams=ST.teams.filter(t=>!t.cloud)
  try{await FB.Au.signOut(FB.auth)}catch(e){}try{await FB.F.terminate(FB.db);await FB.F.clearIndexedDbPersistence(FB.db)}catch(e){}location.reload()}
 async function loadProfile(){const{F,db}=FB,u=SYNC.user;if(!u)return;
  try{const s=await F.getDoc(F.doc(db,'users',u.uid));PROFILE=s.exists()?cleanProfile(s.data()):PROFILE}catch(e){}
- if(PROFILE){ST.pref.club=PROFILE.club;ST.pref.theme=PROFILE.theme;save()}
+ if(PROFILE){if(PROFILE.cry)ST.pref.cry=PROFILE.cry;ST.pref.club=PROFILE.club;ST.pref.theme=PROFILE.theme;save()}
  applyTheme();renderAcct();if(!PROFILE&&SYNC.user&&MODAL!='login')profileDialog(true);
  await checkAdmin()
  $('#navAdmin').hidden=!ADMIN;if(!ADMIN&&TAB=='admin')setTab('teams')}
@@ -821,10 +827,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(menu&&!menu.hidden&&!(e.target.closest('#acctMenu')||e.target.closest('#acctBtn'))){menu.hidden=true;$('#acctBtn')?.setAttribute('aria-expanded','false')}
  if(!b)return;
  // bienvenue / confidentialité (sans Firebase aussi)
- if(b.id=='wYes'||b.id=='wNo'){ST.pref.club=readClub('wClub');ST.pref.theme=readTheme('wTh');$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
+ if(b.id=='wYes'||b.id=='wNo'){ST.pref.club=readClub('wClub');ST.pref.cry=readCry('wClub');ST.pref.theme=readTheme('wTh');$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
  if(b.id=='fPriv'){privacyDialog();return}
  if(b.id=='pvYes'||b.id=='pvNo'){await setConsent(b.id=='pvYes'?'yes':'no');closeModal();return}
- if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
+ if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.cry=readCry('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
  if(b.id=='fContact'||b.id=='mContact'){if(menu)menu.hidden=true;contactDialog();return}
  if(!FB){if(b.id=='cGo')$('#cMsg').textContent='Envoi impossible : synchronisation non configurée.';return}
  const{Au,auth,F,db}=FB;
@@ -836,9 +842,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(b.id=='mPw'){menu.hidden=true;pwDialog();return}
  if(b.id=='mProf'){menu.hidden=true;profileDialog(false);return}
  if(b.id=='mDel'){menu.hidden=true;deleteDialog();return}
- if(b.id=='prSave'){const name=($('#prName').value||'').trim(),club=readClub('prClub'),theme=readTheme('prTh'),m=$('#prMsg');
+ if(b.id=='prSave'){const name=($('#prName').value||'').trim(),club=readClub('prClub'),cry=readCry('prClub'),theme=readTheme('prTh'),m=$('#prMsg');
   if(!name){m.textContent='Indiquez un nom ou un surnom.';return}
-  try{const u=SYNC.user;await F.setDoc(F.doc(db,'users',u.uid),{name,club,theme,email:u.email||'',updated:Date.now()},{merge:true});PROFILE={name,club,theme,email:u.email||''};ST.pref.club=club;ST.pref.theme=theme;save();applyTheme();renderAcct();closeModal()}
+  try{const u=SYNC.user;await saveUser(u.uid,{name,club,cry,theme,email:u.email||'',updated:Date.now()},true);PROFILE={name,club,cry,theme,email:u.email||''};ST.pref.club=club;ST.pref.cry=cry;ST.pref.theme=theme;save();applyTheme();renderAcct();closeModal()}
   catch(err){m.textContent='Enregistrement impossible. Vérifiez la connexion.'}return}
  if(b.id=='aIn'||b.id=='aReset'){const mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
   try{if(b.id=='aReset'){if(!mail){m.textContent='Indiquez d’abord votre e-mail.';return}await Au.sendPasswordResetEmail(auth,mail);m.textContent='Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé.';return}
@@ -847,13 +853,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
    const r=await Au.signInWithEmailAndPassword(auth,mail,pw);
    if(prev&&r.user.uid!=prev)F.setDoc(F.doc(db,'usage',r.user.uid),{anonIds:F.arrayUnion(prev)},{merge:true}).catch(()=>{})}
   catch(err){m.textContent=AUTHMSG[err&&err.code]||'Connexion impossible. Réessayez.'}return}
- if(b.id=='aNew'){const name=($('#aName').value||'').trim(),club=readClub('aClub'),theme=readTheme('aTh'),mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
+ if(b.id=='aNew'){const name=($('#aName').value||'').trim(),club=readClub('aClub'),cry=readCry('aClub'),theme=readTheme('aTh'),mail=($('#aMail').value||'').trim(),pw=$('#aPw').value||'',m=$('#aMsg');
   if(!name){m.textContent='Indiquez un nom ou un surnom.';return}if(!mail){m.textContent='Indiquez votre e-mail.';return}if(pw.length<10){m.textContent='Choisissez un mot de passe d’au moins 10 caractères.';return}
   try{m.textContent='Création du compte…';let user;const cur=auth.currentUser,wasAnon=!!(cur&&cur.isAnonymous);
    if(wasAnon){const r=await Au.linkWithCredential(cur,Au.EmailAuthProvider.credential(mail,pw));user=r.user}
    else{const r=await Au.createUserWithEmailAndPassword(auth,mail,pw);user=r.user}
-   await F.setDoc(F.doc(db,'users',user.uid),{name,club,theme,email:mail,created:Date.now(),updated:Date.now()});
-   PROFILE={name,club,theme,email:mail};ST.pref.club=club;ST.pref.theme=theme;save();
+   await saveUser(user.uid,{name,club,cry,theme,email:mail,created:Date.now(),updated:Date.now()});
+   PROFILE={name,club,cry,theme,email:mail};ST.pref.club=club;ST.pref.cry=cry;ST.pref.theme=theme;save();
    try{await Au.sendEmailVerification(user)}catch(e){}
    if(wasAnon)onUser(auth.currentUser||user);else{applyTheme();renderAcct()}
    usage({});closeModal()}
