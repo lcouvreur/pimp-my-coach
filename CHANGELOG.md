@@ -5,8 +5,10 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
-## 2.2.0
+## 2.2.1
 - Onglet Plan : bouton « Tableau noir » (à côté de « Autre proposition ») qui ouvre le tableau noir du type de match (indoor ou outdoor).
+
+## 2.2.0
 - Assistant de première ouverture en 3 étapes : 1) club et statistiques, 2) se connecter, créer un compte ou continuer sans compte, 3) nom de l’équipe et prénoms des joueurs (niveau et postes ensuite dans « Mes équipes »). « Quitter l’assistant » à chaque étape. Si le compte a déjà des équipes, l’assistant s’arrête après la connexion.
 - Plus d’équipe d’exemple (U11G-2 et ses 10 joueuses) à la première ouverture : on part d’une équipe vide « Mon équipe ».
 
