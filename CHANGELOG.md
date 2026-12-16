@@ -5,9 +5,11 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
-## 2.1.1
+## 2.2.0
 - Assistant de première ouverture en 3 étapes : 1) club et statistiques, 2) se connecter, créer un compte ou continuer sans compte, 3) nom de l’équipe et prénoms des joueurs (niveau et postes ensuite dans « Mes équipes »). « Quitter l’assistant » à chaque étape. Si le compte a déjà des équipes, l’assistant s’arrête après la connexion.
 - Plus d’équipe d’exemple (U11G-2 et ses 10 joueuses) à la première ouverture : on part d’une équipe vide « Mon équipe ».
+
+## 2.1.1
 - Choix de la couleur : les noms de clubs ne sont plus indiqués à côté des couleurs.
 - Première ouverture sur téléphone : la fenêtre de bienvenue ne dépassait plus de l’écran (on ne voyait que le bas). Elle est maintenant courte : choix du club (les couleurs et le cri de club suivent automatiquement, avec aperçu immédiat) et accord pour les statistiques. Couleur et cri se changent ensuite dans « Mon profil » ou « Confidentialité ». La fenêtre défile si l’écran est très petit.
 - Choisir un club connu (Orée, Rasante, White Star, Ombrage, Racing) sélectionne aussi sa couleur dans les formulaires.
