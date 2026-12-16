@@ -5,6 +5,11 @@ Le numéro de version est dans le fichier `VERSION` (format MAJEUR.MINEUR.CORREC
 - MINEUR (1.1.0 → 1.2.0) : nouvelle fonction ;
 - MAJEUR (1.1.0 → 2.0.0) : grand changement.
 
+## 2.3.0
+- Langues : français, anglais et néerlandais. Choix à la première ouverture (étape 1 de l’assistant) ou en bas de page (FR · EN · NL). Par défaut, la langue du téléphone (néerlandais, français, sinon anglais).
+- Noms des postes traduits à l’affichage (Éléphant / Elephant / Olifant, etc.) ; les équipes enregistrées ne changent pas.
+- Ressources : règles en néerlandais (KBHB indoor, Sportief reglement Hockey Vlaanderen outdoor) et en anglais (règles FIH) ; les vidéos et le Start 2 Coach restent en français, marqués (FR).
+
 ## 2.2.1
 - Onglet Plan : bouton « Tableau noir » (à côté de « Autre proposition ») qui ouvre le tableau noir du type de match (indoor ou outdoor).
 
