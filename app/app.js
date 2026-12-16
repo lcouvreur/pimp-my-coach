@@ -440,7 +440,7 @@ function renderPlan(){
   ${P.gk?`<div class="stat"><div class="big">${P.D}′</div><div>${esc(nm(P.gk))}, ${w.gkm} tout le match</div></div>`:`<div class="stat"><div class="big">${P.F}</div><div>${w.js} sur le terrain, sans ${w.gkm}</div></div>`}
  </div>
  <p class="note">${P.mode=='indoor'?'Indoor':'Outdoor'} · ${n} × ${[...new Set(P.per.map(p=>p.e-p.s))].join(' ou ')} min · ${act.length} ${w.js} de champ${P.opp?' · contre '+esc(P.opp):''}. ${mx-mn==0?'Temps de jeu identique pour tous.':mx-mn==1&&!exact?`Écart d’une minute au plus : ${tot} minutes de champ ne se partagent pas exactement entre ${act.length} ${w.js}.`:'<b class="bad">Écart de plus d’une minute : avec ces règles, l’égalité parfaite est très difficile. Essayez « Autre proposition », ou réduisez l’écart minimum entre deux changements.</b>'}${Object.keys(P.out).length?' Plan recalculé après une sortie.':''}</p>
- <p class="row"><button class="btn" id="again">Autre proposition</button> <button class="btn" id="cpt">Copier le plan (texte)</button> <button class="btn" id="clr">Effacer la préparation</button> <span class="note" id="cpm"></span></p>
+ <p class="row"><button class="btn" data-board="${P.mode}">Tableau noir</button> <button class="btn" id="again">Autre proposition</button> <button class="btn" id="cpt">Copier le plan (texte)</button> <button class="btn" id="clr">Effacer la préparation</button> <span class="note" id="cpm"></span></p>
  ${briefHTML(P)}
  <div class="grid2">
   <div class="card"><h3>Sur le terrain${info('pitch')}</h3>
@@ -460,6 +460,7 @@ function drawPm(){const P=PLAN,m=pmv,k=perOf(P,m);$('#pml').textContent=`Minute 
 $('#plan').addEventListener('input',e=>{if(e.target.id=='pm'){pmv=+e.target.value;drawPm()}});
 $('#plan').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.go){setTab(t.dataset.go);return}
+ if(t.dataset.board){openBoard(t.dataset.board);return}
  if(t.id=='clr'){const s=LIVE.sheet,open=s&&!LIVE.closed&&(s.goals.length||s.them||s.pcFor||s.pcAg||s.comment);
   if(!t.dataset.armed){t.dataset.armed=1;t.classList.add('danger');t.textContent='Confirmer : effacer la préparation';$('#cpm').textContent=open?(LIVE.savedId?'La feuille de match en cours ne sera plus modifiable ici ; sa dernière version enregistrée reste dans l’historique.':'Attention : la feuille de match en cours (score, buts, commentaires) n’est pas enregistrée et sera perdue.'):'Le plan, le chronomètre et la feuille en cours seront effacés. L’historique des matchs est conservé.';return}
   const team=T();team.plan=null;team.live=newLive();bind();pmv=0;save();setTab('prep');return}
