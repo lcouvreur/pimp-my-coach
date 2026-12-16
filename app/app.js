@@ -718,6 +718,7 @@ ST.pref=Object.assign({club:'',theme:'blue',consent:null,welcomed:false},ST.pref
 let PROFILE=null,ADMIN=false;
 const cleanProfile=p=>p&&typeof p=='object'?{name:cstr(p.name,60),club:cstr(p.club,60),cry:cstr(p.cry,80),theme:THEMES[p.theme]?p.theme:'blue',email:cstr(p.email,120)}:null;
 const curClub=()=>((PROFILE&&PROFILE.club)||ST.pref.club||'').trim();
+const CLUB_THEME={'Orée':'blue','Rasante':'green','White Star':'red','Ombrage':'yellow','Racing':'black'};
 const defCry=c=>(c?c+'! ':'')+'On va tout gagner !';
 const curCry=()=>((PROFILE&&PROFILE.cry)||ST.pref.cry||'').trim();
 const curTheme=()=>(PROFILE&&PROFILE.theme)||ST.pref.theme||'blue';
@@ -726,22 +727,25 @@ function applyTheme(){const th=THEMES[curTheme()]?curTheme():'blue',c=curClub();
  document.documentElement.dataset.club=th;const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.content=THEMES[th].c;
  const isOree=/^(royal\s+)?or[ée]e$/i.test(c);document.documentElement.dataset.oree=isOree?'1':'0';$('#logo').hidden=!isOree;const cb=$('#clubb');cb.hidden=isOree||!c;cb.textContent=c;
  $('#tag').textContent=curCry()||(c?`${c}! ${c}! ${c}! On va tout gagner!`:'On va tout gagner!');$('#footclub').textContent=(c||'Hockey')+' · hockey'}
-const clubSelect=(id,cur,cry)=>{const inList=CLUBS.includes(cur),cv=cry||defCry(cur);return `<label class="f">Club<select id="${id}" data-cur="${esc(cur||'')}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>
- <label class="f">Mon cri de club (affiché sous le titre)<input type="text" id="${id}Cry" maxlength="80" value="${esc(cv)}" data-auto="${cv==defCry(cur)?1:0}"></label>`};
+const clubSelect=(id,cur,cry,noCry)=>{const inList=CLUBS.includes(cur),cv=cry||defCry(cur);return `<label class="f">${noCry?'Votre club':'Club'}<select id="${id}" data-cur="${esc(cur||'')}">${['',...CLUBS].map(c=>`<option value="${esc(c)}"${c==(inList?cur:'')&&(inList||!cur)?' selected':''}>${c?esc(c):'— choisir —'}</option>`).join('')}<option value="__other"${cur&&!inList?' selected':''}>Autre…</option></select></label>${noCry?'':`
+ <label class="f">Mon cri de club (affiché sous le titre)<input type="text" id="${id}Cry" maxlength="80" value="${esc(cv)}" data-auto="${cv==defCry(cur)?1:0}"></label>`}`};
 const readClub=id=>{const s=$('#'+id),v=s.value;return v=='__other'?(CLUBS.includes(s.dataset.cur)?'':s.dataset.cur||''):v};
 const readCry=id=>{const i=$('#'+id+'Cry'),v=(i&&i.value||'').trim().slice(0,80);return v||defCry(readClub(id))};
 const themePick=(name,cur)=>`<fieldset class="f"><legend>Couleur dominante</legend><div class="swatches">${Object.entries(THEMES).map(([k,t])=>`<label class="sw"><input type="radio" name="${name}" value="${k}"${k==cur?' checked':''}><i style="background:${t.c}"></i>${esc(t.n)}</label>`).join('')}</div></fieldset>`;
 const readTheme=name=>(document.querySelector(`input[name="${name}"]:checked`)||{}).value||'blue';
 document.addEventListener('input',e=>{const t=e.target;if(t.id&&/Cry$/.test(t.id))t.dataset.auto='0'});
-document.addEventListener('change',e=>{const t=e.target;const ci=t.tagName=='SELECT'&&$('#'+t.id+'Cry');if(ci&&ci.dataset.auto=='1')ci.value=defCry(readClub(t.id))
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'&&/Club$/.test(t.id)){const c=readClub(t.id),th=CLUB_THEME[c],r=th&&document.querySelector(`input[name="${t.id.replace(/Club$/,'Th')}"][value="${th}"]`);if(r)r.checked=true;
+  if(t.id=='wClub'){ST.pref.club=c;ST.pref.cry=defCry(c);if(th)ST.pref.theme=th;applyTheme()}}
+ const ci=t.tagName=='SELECT'&&$('#'+t.id+'Cry');if(ci&&ci.dataset.auto=='1')ci.value=defCry(readClub(t.id))
  if(t.type=='radio'&&/^(wTh|sTh|prTh)$/.test(t.name)){document.documentElement.dataset.club=t.value}});
 
 /* ---------- bienvenue et consentement ---------- */
 function welcome(){if(ST.pref.welcomed)return;
  $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Bienvenue"><h3>Bienvenue sur Pimp-my-coach</h3>
- <div class="form">${clubSelect('wClub',ST.pref.club,ST.pref.cry)}</div>${themePick('wTh',ST.pref.theme)}
- <p class="note">Statistiques d’usage : avec votre accord, un identifiant anonyme est créé sur cet appareil pour compter l’utilisation de l’application (ouvertures, équipes, préparations, matchs). Aucun nom d’enfant n’est transmis. Vous pourrez changer d’avis dans « Confidentialité », en bas de page.</p>
- <p class="row"><button class="btn pri" id="wYes">Accepter les statistiques</button><button class="btn" id="wNo">Refuser</button></p></div>`}
+ <div class="form one">${clubSelect('wClub',ST.pref.club,'',true)}</div>
+ <p class="note">Les couleurs suivent votre club. Couleur et cri de club se changent ensuite dans « Mon profil » (ou « Confidentialité », en bas de page).</p>
+ <p class="note"><b>Statistiques d’usage anonymes ?</b> Elles comptent l’utilisation de l’application, sans aucun nom d’enfant. Vous pourrez changer d’avis dans « Confidentialité ».</p>
+ <p class="row"><button class="btn pri" id="wYes">Accepter</button><button class="btn" id="wNo">Refuser</button></p></div>`}
 function privacyDialog(){openModal('priv','Confidentialité et statistiques',`
  <p>Les équipes et les matchs restent sur cet appareil, ou dans votre compte si vous êtes connecté. Le gestionnaire de l’application voit le nom, l’e-mail et le club des comptes inscrits, et des compteurs d’utilisation (ouvertures, équipes, préparations, matchs), jamais le contenu des équipes.</p>
  <p>Statistiques anonymes sans compte : <b>${ST.pref.consent=='yes'?'acceptées':'refusées'}</b>.</p>
@@ -827,7 +831,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(menu&&!menu.hidden&&!(e.target.closest('#acctMenu')||e.target.closest('#acctBtn'))){menu.hidden=true;$('#acctBtn')?.setAttribute('aria-expanded','false')}
  if(!b)return;
  // bienvenue / confidentialité (sans Firebase aussi)
- if(b.id=='wYes'||b.id=='wNo'){ST.pref.club=readClub('wClub');ST.pref.cry=readCry('wClub');ST.pref.theme=readTheme('wTh');$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
+ if(b.id=='wYes'||b.id=='wNo'){const c=readClub('wClub');ST.pref.club=c;ST.pref.cry=defCry(c);ST.pref.theme=CLUB_THEME[c]||ST.pref.theme||'blue';$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
  if(b.id=='fPriv'){privacyDialog();return}
  if(b.id=='pvYes'||b.id=='pvNo'){await setConsent(b.id=='pvYes'?'yes':'no');closeModal();return}
  if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.cry=readCry('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
