@@ -224,7 +224,7 @@ function cleanBrief(b){b=b||{};return{indoor:String(b.indoor||'').slice(0,4000),
 function cleanFmt(f){if(!f)return null;const o={};for(const m of['indoor','outdoor']){const a=cleanPos(f[m]);if(!a.length)return null;o[m]=a}return o}
 let ST=null;
 try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
-if(!ST||!Array.isArray(ST.teams)||!ST.teams.length){const t=newTeam('U11G-2','f',SAMPLE);t.set.gk='p10';t.sample=true;ST={cur:t.id,teams:[t],tab:'prep'}}
+if(!ST||!Array.isArray(ST.teams)||!ST.teams.length){const t=newTeam('Mon équipe','f',[]);t.sample=true;ST={cur:t.id,teams:[t],tab:'teams'}}
 for(const t of ST.teams){if(!(num(t.schema)>SCHEMA)){migrate(t,TEAM_MIG);t.matches=arr(t.matches).map(m=>migrate(m,MATCH_MIG))}t.id=cid(t.id)||uid('t');t.name=cstr(t.name||'Équipe',60);t.set=cleanSet(t.set);t.plan=cleanPlan(t.plan);t.live=Object.assign(newLive(),t.live||{},{run:false,beeped:{}});t.live.sheet=cleanSheet(t.live.sheet);t.live.savedId=cid(t.live.savedId)||null;t.live.k=cint(t.live.k,0,5,0);t.live.acc=Math.max(0,num(t.live.acc));t.matches=arr(t.matches);t.del=arr(t.del);t.fmt=cleanFmt(t.fmt)||DEF_FMT(t.g);t.players=cleanPlayers(t.players);t.brief=cleanBrief(t.brief);t.keeper=cleanKeeper(t.keeper);t.g=t.g=='m'?'m':'f';t.upd=num(t.upd)}
 let TAB=ST.tab||'prep',pmv=0,AC=null,S,PLAN,LIVE,FILTER='all';
 const T=()=>ST.teams.find(t=>t.id==ST.cur)||ST.teams[0];
@@ -707,7 +707,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 /* ---------- fenêtres (modales) ---------- */
 let MODAL=null;
 function openModal(kind,title,body){MODAL=kind;const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="row between"><h3 id="mTitle">${title}</h3><button class="btn sm" data-close aria-label="Fermer">Fermer</button></div>${body}</div>`;m.hidden=false;document.body.classList.add('noscroll');setTimeout(()=>{const f=m.querySelector('input,.pick');f&&f.focus()},30)}
-function closeModal(){MODAL=null;$('#modal').hidden=true;$('#modal').innerHTML='';document.body.classList.remove('noscroll')}
+function closeModal(){const was=MODAL;MODAL=null;if(was=='login'&&WIZ==2)setTimeout(()=>wizAfterLogin(0),0);$('#modal').hidden=true;$('#modal').innerHTML='';document.body.classList.remove('noscroll')}
 $('#modal').addEventListener('click',e=>{if(e.target.id=='modal'||e.target.closest('[data-close]'))closeModal()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&MODAL)closeModal()});
 
@@ -740,12 +740,43 @@ document.addEventListener('change',e=>{const t=e.target;if(t.tagName=='SELECT'&&
  if(t.type=='radio'&&/^(wTh|sTh|prTh)$/.test(t.name)){document.documentElement.dataset.club=t.value}});
 
 /* ---------- bienvenue et consentement ---------- */
-function welcome(){if(ST.pref.welcomed)return;
- $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Bienvenue"><h3>Bienvenue sur Pimp-my-coach</h3>
+/* ---------- assistant de première ouverture ---------- */
+let WIZ=0,WIZP=[];
+const wzHead=(n,title)=>`<p class="wzstep">Étape ${n} sur 3</p><h3>${title}</h3>`;
+const wzQuit='<button class="btn ghost" id="wzQuit">Quitter l’assistant</button>';
+function welcome(){if(ST.pref.welcomed)return;WIZ=1;
+ $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Bienvenue">${wzHead(1,'Bienvenue sur Pimp-my-coach')}
  <div class="form one">${clubSelect('wClub',ST.pref.club,'',true)}</div>
  <p class="note">Les couleurs suivent votre club. Couleur et cri de club se changent ensuite dans « Mon profil » (ou « Confidentialité », en bas de page).</p>
  <p class="note"><b>Statistiques d’usage anonymes ?</b> Elles comptent l’utilisation de l’application, sans aucun nom d’enfant. Vous pourrez changer d’avis dans « Confidentialité ».</p>
- <p class="row"><button class="btn pri" id="wYes">Accepter</button><button class="btn" id="wNo">Refuser</button></p></div>`}
+ <p class="row"><button class="btn pri" id="wYes">Accepter</button><button class="btn" id="wNo">Refuser</button>${wzQuit}</p></div>`}
+function wizAccount(){if(!FB||SYNC.user)return wizTeam();WIZ=2;
+ $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Compte">${wzHead(2,'Un compte ? (facultatif)')}
+ <p class="note">Avec un compte, vos équipes et vos matchs sont sauvegardés en ligne, sur tous vos appareils, et vous pouvez les partager avec d’autres coachs. Sans compte, tout reste sur cet appareil.</p>
+ <p class="row"><button class="btn pri" id="wzNew">Créer un compte</button><button class="btn" id="wzLog">Se connecter</button><button class="btn" id="wzSkip">Continuer sans compte</button>${wzQuit}</p></div>`}
+// après la connexion : attendre les équipes du compte ; s'il y en a déjà, l'assistant s'arrête
+function wizAfterLogin(n){if(WIZ!=2)return;
+ if(SYNC.user&&!firstSnap&&(n||0)<25){$('#consent').innerHTML='<div class="consent"><p class="note">Chargement de vos équipes…</p></div>';return setTimeout(()=>wizAfterLogin((n||0)+1),300)}
+ if(SYNC.user&&ST.teams.some(t=>!t.sample)){wizEnd();setTab('teams');return}
+ wizTeam()}
+function wizTeam(){WIZ=3;const t=T(),g=t.sample?t.g:'f';
+ $('#consent').innerHTML=`<div class="consent" role="dialog" aria-label="Votre équipe">${wzHead(3,'Votre équipe')}
+ <div class="form one"><label class="f">Nom de l’équipe<input type="text" id="wzName" maxlength="60" placeholder="par exemple U11G-2" value="${t.sample&&t.name!='Mon équipe'?esc(t.name):''}"></label>
+ <label class="f">Équipe de<select id="wzG"><option value="f"${g=='f'?' selected':''}>filles</option><option value="m"${g=='m'?' selected':''}>garçons</option></select></label>
+ <label class="f">Prénom à ajouter<span class="row wzadd"><input type="text" id="wzP" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="btn" id="wzAdd">Ajouter</button></span></label></div>
+ <div id="wzList"></div>
+ <p class="note">Le niveau et les postes préférés se règlent ensuite dans « Mes équipes ».</p>
+ <p class="row"><button class="btn pri" id="wzDone">Terminer</button>${wzQuit}</p></div>`;wizList()}
+function wizList(){const l=$('#wzList');if(!l)return;
+ l.innerHTML=WIZP.length?`<p class="note">Dans l’équipe (${WIZP.length}) :</p><div class="wzchips">${WIZP.map((n,i)=>`<span class="wzchip">${esc(n)}<button class="wzx" data-wzdel="${i}" aria-label="Retirer ${esc(n)}">×</button></span>`).join('')}</div>`:'<p class="note">Aucun prénom pour l’instant.</p>'}
+function wizAdd(){const i=$('#wzP');if(!i)return;for(const n of i.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean))if(WIZP.length<60&&!WIZP.includes(n))WIZP.push(n.slice(0,60));i.value='';wizList();i.focus()}
+function wizSaveTeam(){wizAdd();const name=($('#wzName').value||'').trim().slice(0,60)||'Mon équipe',g=$('#wzG').value=='m'?'m':'f';
+ let t=ST.teams.find(x=>x.sample&&!x.cloud&&!x.players.length);if(!t){t=newTeam(name,g,[]);ST.teams.push(t)}
+ t.name=name;t.g=g;t.fmt=DEF_FMT(g);t.sample=false;t.upd=Date.now();
+ t.players=WIZP.map(n=>({id:uid('p'),name:n,pres:true,lvl:2,pin:[],pout:[]}));
+ ST.cur=t.id;bind();save();if(SYNC.user)uploadTeam(t);usage({})}
+function wizEnd(){WIZ=0;WIZP=[];$('#consent').innerHTML='';ST.pref.welcomed=true;save();renderTeamBar();setTab(TAB)}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='wzP'){e.preventDefault();wizAdd()}});
 function privacyDialog(){openModal('priv','Confidentialité et statistiques',`
  <p>Les équipes et les matchs restent sur cet appareil, ou dans votre compte si vous êtes connecté. Le gestionnaire de l’application voit le nom, l’e-mail et le club des comptes inscrits, et des compteurs d’utilisation (ouvertures, équipes, préparations, matchs), jamais le contenu des équipes.</p>
  <p>Statistiques anonymes sans compte : <b>${ST.pref.consent=='yes'?'acceptées':'refusées'}</b>.</p>
@@ -831,7 +862,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button'),m
  if(menu&&!menu.hidden&&!(e.target.closest('#acctMenu')||e.target.closest('#acctBtn'))){menu.hidden=true;$('#acctBtn')?.setAttribute('aria-expanded','false')}
  if(!b)return;
  // bienvenue / confidentialité (sans Firebase aussi)
- if(b.id=='wYes'||b.id=='wNo'){const c=readClub('wClub');ST.pref.club=c;ST.pref.cry=defCry(c);ST.pref.theme=CLUB_THEME[c]||ST.pref.theme||'blue';$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');return}
+ if(b.id=='wYes'||b.id=='wNo'){const c=readClub('wClub');ST.pref.club=c;ST.pref.cry=defCry(c);ST.pref.theme=CLUB_THEME[c]||ST.pref.theme||'blue';$('#consent').innerHTML='';applyTheme();await setConsent(b.id=='wYes'?'yes':'no');wizAccount();return}
+ if(b.id=='wzQuit'){if(WIZ==1){const c=readClub('wClub');ST.pref.club=c;ST.pref.cry=defCry(c);ST.pref.theme=CLUB_THEME[c]||ST.pref.theme||'blue';applyTheme();await setConsent('no')}wizEnd();return}
+ if(b.id=='wzNew'||b.id=='wzLog'){$('#consent').innerHTML='';loginDialog(b.id=='wzNew'?'new':'login');return}
+ if(b.id=='wzSkip'){wizTeam();return}
+ if(b.id=='wzAdd'){wizAdd();return}
+ if(b.dataset.wzdel!==undefined){WIZP.splice(+b.dataset.wzdel,1);wizList();return}
+ if(b.id=='wzDone'){wizSaveTeam();wizEnd();setTab('teams');return}
  if(b.id=='fPriv'){privacyDialog();return}
  if(b.id=='pvYes'||b.id=='pvNo'){await setConsent(b.id=='pvYes'?'yes':'no');closeModal();return}
  if(b.id=='pvSave'){ST.pref.club=readClub('sClub');ST.pref.cry=readCry('sClub');ST.pref.theme=readTheme('sTh');save();applyTheme();closeModal();return}
