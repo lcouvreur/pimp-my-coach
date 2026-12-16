@@ -11,8 +11,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write
 
 concurrency:
   group: promote
@@ -45,6 +44,13 @@ jobs:
           git commit --allow-empty -m "Retour à la version $ver"
           git push origin main
 
+  # Le déploiement est relancé sur le nouveau main : il publie ainsi le nouveau code
+  # sous un identifiant de déploiement neuf (sinon GitHub Pages peut garder l'ancienne version).
   deploy:
     needs: rollback
-    uses: ./.github/workflows/deploy.yml
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lancer le déploiement
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main

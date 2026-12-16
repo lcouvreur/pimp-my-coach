@@ -43,7 +43,7 @@ h2{font-size:32px;margin-bottom:14px}h3{font-size:24px;margin-bottom:12px}
 @media(min-width:900px){.grid2{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
 .grid2>.card,.grid2>div>.card:last-child{margin-bottom:0}
-.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin:16px 0}
+.form.one{grid-template-columns:1fr;margin:10px 0}.consent h3{margin:0 0 4px}.consent .note{margin:8px 0}.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin:16px 0}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 input,select,button,textarea{font:inherit;font-size:16px}
 input[type=number],input[type=text],select,textarea{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);width:100%}
@@ -119,7 +119,7 @@ label.btn.file{display:inline-flex;align-items:center}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}.sw{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}
 .sw input{position:absolute;opacity:0;pointer-events:none}.sw i{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.2)}.sw:has(input:checked){border-color:var(--ink)}.sw:has(input:focus-visible){outline:3px solid var(--acc)}
 .danger{background:var(--bad)!important;color:#fff!important;border-color:transparent!important}
-.consent{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:720px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:14px 16px}
+.consent{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:720px;margin:0 auto;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.25);padding:14px 16px}
 .adm table{font-size:14px}.adm td,.adm th{white-space:nowrap}.adm .msgt{white-space:pre-wrap;min-width:16em;max-width:40em}
 footer .lnk{color:inherit}
 .rgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:12px}
